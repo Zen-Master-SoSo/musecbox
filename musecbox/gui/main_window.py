@@ -479,7 +479,7 @@ class MainWindow(QMainWindow):
 					set_setting(KEY_RECENT_PROJECT_DIR, str(self.project_path.parent))
 					autostart = setting(KEY_AUTO_START)
 					if autostart and len(autostart):
-						set_setting(KEY_AUTO_START, self.project_path)
+						set_setting(KEY_AUTO_START, str(self.project_path))
 					self.project_load_complete()
 		else:
 			recent_files().remove(filename)
@@ -889,7 +889,7 @@ class MainWindow(QMainWindow):
 
 	@pyqtSlot(bool)
 	def slot_set_autostart(self, state):
-		set_setting(KEY_AUTO_START, self.project_path if state else '')
+		set_setting(KEY_AUTO_START, str(self.project_path) if state else '')
 
 	@pyqtSlot()
 	def slot_connect_all_tracks(self):
@@ -1018,11 +1018,11 @@ class MainWindow(QMainWindow):
 
 	@pyqtSlot()
 	def slot_open_project_folder(self):
-		xdg_open(self.project_path())
+		xdg_open(str(self.project_path.parent))
 
 	@pyqtSlot()
 	def slot_open_in_terminal(self):
-		open_in_terminal(self.project_path())
+		open_in_terminal(str(self.project_path.parent))
 
 	@pyqtSlot()
 	def slot_apply_to_score(self):
