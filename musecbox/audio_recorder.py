@@ -50,6 +50,7 @@ class AudioRecorder(QtPlugin):
 			if self.directory_path.exists() else []
 
 	def save_as(self, filename):
+		logging.debug('AudioRecorder.save_as "%s"', filename)
 		self.parameter('REC').value = 0.0
 		new_paths = set(self.directory_path.iterdir()) - self.startup_files
 		if len(new_paths) == 0:
@@ -57,6 +58,11 @@ class AudioRecorder(QtPlugin):
 		if len(new_paths) > 1:
 			raise RuntimeWarning('Multiple files saved by lv2record')
 		move(new_paths.pop(), filename)
+
+	def got_removed(self):
+		logging.debug('AudioRecorder.got_removed - cleaning up')
+		for path in set(self.directory_path.iterdir()) - self.startup_files:
+			path.unlink()
 
 
 #  end musecbox/audio_recorder.py
