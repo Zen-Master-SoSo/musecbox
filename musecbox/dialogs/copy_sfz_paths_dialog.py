@@ -20,7 +20,7 @@
 """
 Provides CopySFZPathsDialog - copy sfz paths to the clipboard.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from PyQt5.QtCore import Qt, pyqtSlot, QSize
 from PyQt5.QtWidgets import (QApplication, QDialog, QHBoxLayout, QVBoxLayout, QSizePolicy,
 	QLabel, QPushButton, QSpacerItem)

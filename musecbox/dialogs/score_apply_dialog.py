@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog used for verifying channel assignments when applying a score to a MuseScore3 file.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 
 # PyQt5 imports
@@ -69,7 +67,8 @@ class ApplyScoreDialog(QDialog):
 		self.fixer = ScoreFixer(project_definition, mscore_filename)
 		self.lbl_score.setText(str(mscore_filename))
 
-		self.headers = ["Project track", "Port", "Channel", "Score channel", "MIDI Port", "MIDI Channel"]
+		self.headers = ["Project track", "Port", "Channel",
+			"Score channel", "MIDI Port", "MIDI Channel"]
 
 		font = self.lbl_smiley.font()
 		font.setPixelSize(48)
@@ -88,8 +87,7 @@ class ApplyScoreDialog(QDialog):
 		self.tbl.setColumnCount(len(self.headers))
 		self.tbl.setHorizontalHeaderLabels(self.headers)
 		self.tbl.setRowCount(len(pairs))
-		row = 0
-		for pair in pairs:
+		for row, pair in enumerate(pairs):
 			if pair.track is None:
 				item = QTableWidgetItem('[Undefined]')
 				item.setTextAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
@@ -114,7 +112,6 @@ class ApplyScoreDialog(QDialog):
 				self.tbl.setItem(row, 3, item)
 				self.append_number(row, 4, pair.channel.midi_port)
 				self.append_number(row, 5, pair.channel.midi_channel)
-			row += 1
 
 		missing = [ pair for pair in pairs if pair.channel is None ]
 		extraneous = [ pair for pair in pairs if pair.track is None ]

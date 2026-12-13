@@ -21,7 +21,7 @@
 Provides an integrated balanced control widget, which you can use to
 graphically locate instruments in the stereo space.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from math import floor
 from functools import partial
 from operator import attrgetter, itemgetter
@@ -93,7 +93,7 @@ class BalanceControlWidget(QWidget):
 	# -----------------------------------------------------------------
 	# Styles
 
-	@pyqtSlot()	# pylint: disable-next = invalid-name
+	@pyqtSlot()
 	def changeEvent(self, event):
 		if event.type() == QEvent.StyleChange:
 			self.set_styles()
@@ -103,7 +103,6 @@ class BalanceControlWidget(QWidget):
 		self.metrics = QFontMetrics(self.font())
 		self.lines_pen.setColor(self.palette().color(QPalette.WindowText))
 
-	# pylint: disable-next = invalid-name
 	def contextMenuEvent(self, event):
 		menu = QMenu()
 		menu.addAction(main_window().action_show_balance)
@@ -141,7 +140,6 @@ class BalanceControlWidget(QWidget):
 	# -----------------------------------------------------------------
 	# Screen / internal plugin value conversions
 
-	# pylint: disable-next = invalid-name
 	def resizeEvent(self, event):
 		self.bounds_rect = QRect(QPoint(0, 0), event.size()).adjusted(
 			TRACK_HALF_WIDTH + 1, 1, -TRACK_HALF_WIDTH - 1, -1)
@@ -160,7 +158,6 @@ class BalanceControlWidget(QWidget):
 	# -----------------------------------------------------------------
 	# Events
 
-	# pylint: disable-next = invalid-name
 	def paintEvent(self, event):
 		painter = QPainter(self)
 		painter.setPen(self.lines_pen)
@@ -169,7 +166,6 @@ class BalanceControlWidget(QWidget):
 		painter.end()
 		super().paintEvent(event)
 
-	# pylint: disable-next = invalid-name
 	def mouseMoveEvent(self, event):
 		x = event.x()
 		float_x = self.screen_x_to_float(x)
@@ -184,7 +180,7 @@ class BalanceControlWidget(QWidget):
 			min_right = x - GRAB_RANGE	# right >= min_right
 
 			min_left = x - GRAB_RANGE
-			max_right = x + GRAB_RANGE	# pylint: disable = unused-variable
+			# max_right = x + GRAB_RANGE
 
 			near = []
 			for group in self._groups.values():
@@ -244,7 +240,6 @@ class BalanceControlWidget(QWidget):
 
 		#self.update()
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, _):
 		if self.nearest_feature is not None:
 			self.grabbed_feature = self.nearest_feature
@@ -252,13 +247,11 @@ class BalanceControlWidget(QWidget):
 			if self.grabbed_feature.feature == GRAB_CENTER:
 				self.setCursor(Qt.ClosedHandCursor)
 
-	# pylint: disable-next = invalid-name
 	def mouseReleaseEvent(self, _):
 		if self.grabbed_feature is not None and self.grabbed_feature.feature == GRAB_CENTER:
 			self.setCursor(Qt.OpenHandCursor)
 		self.grabbed_feature = None
 
-	# pylint: disable-next = invalid-name
 	def leaveEvent(self, _):
 		self.grabbed_feature = None
 		self.change_focused_group(None, self.hover_tracking)
@@ -357,7 +350,7 @@ class BalanceControlWidget(QWidget):
 	# BCGroup management
 
 	def group(self, key):
-		return self._groups[key] if key in self._groups else None
+		return self._groups.get(key, None)
 
 	def make_new_group(self, track):
 		self._create_group(str(uuid4()), track)
@@ -533,13 +526,12 @@ class BCGroup(QLabel):
 		"""
 		if len(self.tracks) == 1:
 			return self.tracks[0].moniker
-		# pylint: disable-next = consider-using-f-string
 		return ', '.join('{} ({})'.format(instrument_name, len(
 			[ track for track in self.tracks \
 			if track.voice_name.instrument_name == instrument_name ]
-		)) for instrument_name in set(
-				track.voice_name.instrument_name for track in self.tracks
-		))
+		)) for instrument_name in {
+			track.voice_name.instrument_name for track in self.tracks
+		})
 
 	def update_label(self):
 		"""

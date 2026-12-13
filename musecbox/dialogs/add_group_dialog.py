@@ -17,13 +17,11 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dlg for selecting SFZ files from either the file system or the
 integrated database.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from qt_extras import ShutUpQT
 
@@ -159,9 +157,9 @@ class AddGroupDialog(QDialog):
 	@pyqtSlot(QItemSelection, QItemSelection)
 	def slot_tree_selection_changed(self, *_):
 		current_indexes = self.tree_directories.selectionModel().selectedIndexes()
-		self.selected_sfzs = list(set( self.directory_model.filePath(index)
+		self.selected_sfzs = list({ self.directory_model.filePath(index)
 			for index in current_indexes
-			if not self.directory_model.isDir(index) ))
+			if not self.directory_model.isDir(index) })
 
 	@pyqtSlot(QPoint)
 	def slot_tree_context_menu(self, position):

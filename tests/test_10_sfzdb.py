@@ -146,5 +146,10 @@ def test_rank_dating(db, sfz_paths):
 	for m,o in zip(mapped, reversed(order)):
 		assert m.path == o
 
+def test_all_voices(db):
+	voices = db.all_voices()
+	assert isinstance(voices, list)
+	assert voices
+
 
 #  end musecbox/tests/test_10_sfzdb.py

@@ -20,7 +20,7 @@
 """
 Modifies the channel assignments in a MuseScore3 score to match a MusecBox project.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from collections import namedtuple
 from operator import attrgetter
 from datetime import datetime

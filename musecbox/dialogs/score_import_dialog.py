@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code, import-outside-toplevel
-#
 """
 Provides a dialog used for importing MuseScore3 files
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from functools import partial, reduce
 from collections import defaultdict
@@ -121,7 +119,8 @@ class ScoreImportDialog(QDialog):
 						f"""<p>There was an error when creating a backup file:</p><p><b>{e}</b></p>
 						<p>If you want to continue making changes to your score without a backup,
 						click "Ignore".</p>
-						<p>If you would like to fix the problem and try again, click "Retry".</p>""",
+						<p>If you would like to fix the problem and try again, click "Retry".</p>
+						""",
 						QMessageBox.Ignore | QMessageBox.Retry | QMessageBox.Cancel,
 						QMessageBox.Cancel)
 					if ret == QMessageBox.Cancel:
@@ -139,7 +138,8 @@ class ScoreImportDialog(QDialog):
 						<p>If you want to continue creating this MusecBox project without saving
 						changes to your score, click "Ignore". You can always apply this project to
 						your score later, after you find and fix the issue.</p>
-						<p>If you would like to fix the problem and try again, click "Retry".</p>""",
+						<p>If you would like to fix the problem and try again, click "Retry".</p>
+						""",
 						QMessageBox.Ignore | QMessageBox.Retry | QMessageBox.Cancel,
 						QMessageBox.Cancel)
 					if ret == QMessageBox.Cancel:
@@ -292,7 +292,7 @@ class ScoreImportDialog(QDialog):
 				sfz_chan_widget_dict[chan_widget.sfz_path].append(chan_widget)
 		for widget_list in sfz_chan_widget_dict.values():
 			for chan_widget in widget_list:
-				chan_widget.may_share_with = set(widget_list) - set([chan_widget])
+				chan_widget.may_share_with = set(widget_list) - { chan_widget }
 		self.b_auto_share.setEnabled(
 			any(len(widget_list) > 1 for widget_list in sfz_chan_widget_dict.values()))
 
@@ -372,7 +372,8 @@ class PartWidget(QWidget):
 			state = self.shares_all_with(other_part_widget)
 			action.setCheckable(True)
 			action.setChecked(state)
-			action.triggered.connect(partial(self.slot_share_all_with, other_part_widget, not state))
+			action.triggered.connect(partial(
+				self.slot_share_all_with, other_part_widget, not state))
 			self.b_menu.addAction(action)
 
 		for chan_widget in self.channel_widgets:
@@ -381,7 +382,8 @@ class PartWidget(QWidget):
 				state = chan_widget.shares_with is other_chan_widget
 				action.setCheckable(True)
 				action.setChecked(state)
-				action.triggered.connect(partial(chan_widget.slot_share_with, other_chan_widget, not state))
+				action.triggered.connect(partial(
+					chan_widget.slot_share_with, other_chan_widget, not state))
 				self.b_menu.addAction(action)
 
 		self.b_menu.addSeparator()	# ---------------------
@@ -424,7 +426,8 @@ class PartWidget(QWidget):
 		Called from menu.
 		"""
 		if self.parent_dialog().get_edit_permission():
-			channel_name, res = QInputDialog.getText(self, 'New Channel', 'Name of the new channel:')
+			channel_name, res = QInputDialog.getText(self,
+				'New Channel', 'Name of the new channel:')
 			if res:
 				last_channel = self.channel_widgets[-1].score_channel
 				new_channel = self.score_part.instrument().add_channel(channel_name)
@@ -595,7 +598,7 @@ class ChannelWidget(QWidget):
 		Returns a set of PartWidgets that this ChannelWidget "may_share_with".
 		When "may_share_with" is empty, returns an empty set.
 		"""
-		return set(other_chan_widget.part_widget() for other_chan_widget in self._may_share_with)
+		return { other_chan_widget.part_widget() for other_chan_widget in self._may_share_with }
 
 	@pyqtSlot(QWidget, bool)
 	def slot_share_with(self, other_chan_widget, state):
@@ -672,6 +675,7 @@ class ChannelWidget(QWidget):
 			if hasattr(self.part_widget(), 'lbl_part_name') \
 			else super().__str__()
 
+	# ruff: noqa: UP032
 	def __repr__(self):
 		return '<ChannelWidget {} "{}">'.format(
 			self.part_widget().lbl_part_name.text(),

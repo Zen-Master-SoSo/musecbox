@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code, import-outside-toplevel
-#
 """
 Provides vertical and horizontal track widgets.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from functools import partial
 from itertools import chain
@@ -62,7 +60,6 @@ class TrackWidget(QFrame):
 
 	pb_indicator_height	= 22
 
-	# pylint: disable-next = too-many-arguments
 	def __init__(self, parent, port, slot, voice_name, sfz_path, *,
 		saved_state = None, moniker = None):
 		super().__init__(parent)
@@ -589,7 +586,7 @@ class TrackWidget(QFrame):
 			sfz_copy.save_as(target_path, samples_mode = samples_mode, overwrite = True)
 			self.load_sfz(target_path)
 		except Exception as err:
-			logging.exception(err)
+			logging.error(err)
 			QMessageBox.warning(self, "SFZ Copy failed",
 				f"""<p>There was an error when copying</p>
 				<p><b>{self.sfz_path}</b></p>
@@ -651,11 +648,9 @@ class TrackWidget(QFrame):
 	def color(self):
 		return main_window().port_widget(self.port).color()
 
-	# pylint: disable-next = invalid-name
 	def enterEvent(self, _):
 		main_window().balance_control_widget.hover_in(self.pan_group_key)
 
-	# pylint: disable-next = invalid-name
 	def leaveEvent(self, _):
 		main_window().balance_control_widget.hover_out()
 

@@ -17,8 +17,6 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = global-statement, consider-using-with, import-outside-toplevel
-#
 """
 "MusecBox" is A GUI application designed to be an SFZ -based synth replacement
 for MuseScore3.
@@ -40,7 +38,6 @@ location of each instrument within the stereo plane.
 * Super quick project load times.
 
 """
-import sys, logging, argparse, glob
 from pathlib import Path
 from os import linesep
 try:
@@ -52,16 +49,15 @@ from subprocess import Popen, run
 from tempfile import gettempdir as tempdir
 
 # PyQt5 imports
-from PyQt5.QtCore import Qt, QSettings
-from PyQt5.QtWidgets import QApplication, QWidget, QSplitter, QErrorMessage
+from PyQt5.QtCore import QSettings
+from PyQt5.QtWidgets import QApplication, QWidget, QSplitter
 from PyQt5.QtGui import QFont
 
 from recent_items_list import RecentItemsList
-from simple_carla import (PLUGIN_NONE, PLUGIN_INTERNAL, PLUGIN_LADSPA,
-	PLUGIN_DSSI, PLUGIN_LV2, PLUGIN_VST2, PLUGIN_VST3, PLUGIN_AU, PLUGIN_DLS,
-	PLUGIN_GIG, PLUGIN_SF2, PLUGIN_SFZ, PLUGIN_JACK, PLUGIN_JSFX, PLUGIN_ESSENTIALS)
+from simple_carla import (PLUGIN_INTERNAL, PLUGIN_LADSPA, PLUGIN_DSSI, PLUGIN_LV2,
+	PLUGIN_VST2, PLUGIN_VST3, PLUGIN_AU, PLUGIN_DLS, PLUGIN_GIG, PLUGIN_SF2, PLUGIN_SFZ,
+	PLUGIN_JACK, PLUGIN_JSFX, PLUGIN_ESSENTIALS)
 from simple_carla.qt import CarlaQt
-from qt_extras import DevilBox
 from xdg_soso import XDGSetup, XDGMime
 
 
@@ -215,8 +211,8 @@ def previewer():
 	Returns the global instance of an SFZPreviewer (extends LiquidSFZ).
 	For testing purposes, returns None if Carla is not initialized.
 	"""
-	global __CARLA, __SFZ_PREVIEWER
-	if __CARLA is None or not __CARLA.is_engine_running():
+	global __SFZ_PREVIEWER
+	if carla() is None or not carla().is_engine_running():
 		return None
 	from musecbox.sfz_previewer import SFZPreviewer
 	if __SFZ_PREVIEWER is None:
@@ -294,9 +290,7 @@ def plugin_display_name(plugin_def):
 	"""
 	Returns a string consisting of the plugin name and type (LADSPA, VST, etc.)
 	"""
-	str_type = PLUGIN_TYPE_STRINGS[plugin_def["type"]] \
-		if plugin_def["type"] in PLUGIN_TYPE_STRINGS \
-		else 'None'
+	str_type = PLUGIN_TYPE_STRINGS.get(plugin_def['type'], 'None')
 	return f'"{plugin_def["name"]}" ({str_type})'
 
 # -------------------------------------------------------------------

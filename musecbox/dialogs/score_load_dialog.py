@@ -17,8 +17,6 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Class used for loading track setup contructed from MuseScore3 file.
 """
@@ -89,7 +87,6 @@ class ScoreLoadDialog(QDialog):
 		self.watchdog_timer.stop()
 		port_widget = self.parent().port_widget(port)
 		setup = self.track_setup[self.current_track_index]
-		moniker = f"{setup['part']} ({setup['voice']})"
 		track_widget = port_widget.add_track(
 			VoiceName(setup['instrument'], setup['voice']),
 			Path(setup['sfz'])
@@ -110,7 +107,8 @@ class ScoreLoadDialog(QDialog):
 
 	@pyqtSlot()
 	def slot_watchdog_timeout(self):
-		self.lbl_step.setText('The current step is taking a long time to complete. Please be patient.')
+		self.lbl_step.setText("""The current step is taking a long time to complete.
+			Consider canceling and restarting the load process.""")
 
 
 #  end musecbox/dialogs/score_import_dialog.py

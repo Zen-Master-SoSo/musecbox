@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides MissingSFZsDialog.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from collections import defaultdict
 from PyQt5.QtCore import pyqtSignal, pyqtSlot
@@ -159,7 +157,6 @@ class FakeTrack:
 
 
 if __name__ == "__main__":
-	from collections import namedtuple
 	logging.basicConfig(level = logging.DEBUG, format = LOG_FORMAT)
 	app = QApplication([])
 	set_application_style()

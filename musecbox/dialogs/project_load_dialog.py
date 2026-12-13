@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog which loads a project and displays its progress.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from time import time
 from functools import partial
 from pathlib import Path
