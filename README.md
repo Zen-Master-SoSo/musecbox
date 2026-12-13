@@ -39,6 +39,22 @@ If you do install from source, you might want to look at tweaking the "-mtune" o
 
 > For more information, see [GCC optimization - Gentoo wiki](https://wiki.gentoo.org/wiki/GCC_optimization)
 
+### srecord
+
+To record audio, you need the srecord.lv2 plugin by Herman Brummer, creator of Guitarix.
+
+To install, do the following from the command line:
+
+```
+$ sudo apt install build-essential xxd
+$ git clone https://github.com/brummer10/screcord.lv2
+$ cd screcord.lv2
+$ git submodule init
+$ git submodule update
+$ make
+$ make install
+```
+
 ## Overview
 
 This synth host utilizes the carla plugin host and LiquidSFZ on the back end.

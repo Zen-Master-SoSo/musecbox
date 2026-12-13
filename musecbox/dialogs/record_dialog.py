@@ -30,7 +30,7 @@ from simple_carla import Plugin, EngineInitFailure
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer
+from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir
 from PyQt5.QtWidgets import QApplication, QDialog
 
 from musecbox import set_application_style, carla, main_window, LOG_FORMAT
@@ -39,80 +39,69 @@ from musecbox.audio_recorder import AudioRecorder
 
 CONNECT_DELAY	= 300
 START_DELAY		= 500
-STOP_DELAY		= 100
+STOP_DELAY		= 1500
 TIMER_MS		= 200
-REWIND_TRIES	= 8
-REWIND_WAIT		= 0.2
 
 
 class RecordDialog(QDialog):
 
-	def __init__(self, parent, filename):
+	def __init__(self, parent, path):
 		super().__init__(parent)
 		with ShutUpQT():
 			uic.loadUi(Path(__file__).parent.joinpath('record_dialog.ui'), self)
-		self.lbl_filename.setText(filename)
+		path = Path(path).with_suffix('.wav')
+		self.lbl_filename.setText(str(path))
+		self.accepted.connect(self.accept_event)
+		self.finished.connect(self.cleanup)
 		self.timer = QTimer()
 		self.timer.setInterval(TIMER_MS)
 		self.timer.timeout.connect(self.slot_timer_timeout)
+		self.setAttribute(Qt.WA_DeleteOnClose)
 		self.recorder = AudioRecorder()
-		self.recorder.sig_ready.connect(self.slot_recorder_ready)
+		self.recorder.sig_ready.connect(self.slot_recorder_ready, type = Qt.QueuedConnection)
+		self.waiting_to_start = True
 		try:
+			carla().transport_pause()
 			self.recorder.add_to_carla()
 		except Exception as e:
 			DevilBox(e)
 			QTimer.singleShot(0, self.close)	# Event loop hasn't started yet.
-		self.started_playing = False
+
+	def cleanup(self):
+		logging.debug('RecordDialog.cleanup: removing "%s"', self.recorder)
+		self.recorder.remove_from_carla()
+		del self.recorder
 
 	@pyqtSlot(Plugin)
 	def slot_recorder_ready(self, _):
-		if mw := main_window():
-			musecbox_clients = list(track_widget.last_plugin() \
-				for track_widget in mw.iterate_track_widgets())
-			musecbox_clients.extend(mw.iterate_shared_plugin_widgets())
-			for client in set(
-				source_client \
-				for patchbay_client in carla().system_audio_in_clients() \
-				for source_client in patchbay_client.audio_input_clients() \
-				if source_client in musecbox_clients):
-				client.connect_audio_outputs_to(self.recorder)
-			QTimer.singleShot(CONNECT_DELAY, self.slot_ready)
+		logging.debug('RecordDialog.slot_recorder_ready')
+		for client in set(source_client \
+			for patchbay_client in carla().system_audio_in_clients() \
+			for source_client in patchbay_client.audio_input_clients()):
+			client.connect_audio_outputs_to(self.recorder)
+		QTimer.singleShot(CONNECT_DELAY, self.slot_connections_ready)
 
 	@pyqtSlot()
-	def slot_ready(self):
-		gcarla = carla()
-		gcarla.transport_relocate(0)
-		rewind_tries = 0
-		while gcarla.get_current_transport_frame() != 0:
-			rewind_tries += 1
-			if rewind_tries > REWIND_TRIES:
-				raise RuntimeError("Cannot rewind")
-			sleep(REWIND_WAIT)
-		self.recorder.record()
-		QTimer.singleShot(START_DELAY, self.slot_start)
-
-	@pyqtSlot()
-	def slot_start(self):
-		carla().transport_play()
+	def slot_connections_ready(self):
+		logging.debug('RecordDialog.slot_connections_ready')
 		self.timer.start()
 
 	@pyqtSlot()
 	def slot_timer_timeout(self):
 		info = carla().get_transport_info()
-		if info['playing']:
-			self.started_playing = True
-			self.lbl_frame.setText(str(info['frame']))
-		elif self.started_playing:
+		self.lbl_frame.setText(str(info['frame']))
+		if self.waiting_to_start and info['playing']:
+			self.recorder.record()
+			self.waiting_to_start = False
+		elif not self.waiting_to_start and not info['playing']:
 			self.timer.stop()
 			self.lbl_frame.setText('-----')
-			QTimer.singleShot(STOP_DELAY, self.slot_stop)
+			self.accept()
 
 	@pyqtSlot()
-	def slot_stop(self):
-		carla().transport_pause()
+	def accept_event(self):
+		logging.debug('RecordDialog.accept_event')
 		self.recorder.save_as(self.lbl_filename.text())
-		self.recorder.remove_from_carla()
-		self.accept()
 
 
 # pylint: disable = duplicate-code
@@ -132,7 +121,7 @@ class TestApp(QApplication):
 	@pyqtSlot(int, int, int, int, float, str)
 	def slot_engine_started(self, *_):
 		logging.debug('======= Engine started ======== ')
-		dialog = RecordDialog(None, '/save/to/filename.wav')
+		dialog = RecordDialog(None, Path(QDir.homePath()) / 'musecbox-test-file')
 		dialog.exec()
 		carla().delete()
 
