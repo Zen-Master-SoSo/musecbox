@@ -20,7 +20,7 @@
 import logging	# noqa: F401
 import pytest
 from . import *
-from musecbox.sfzdb import SFZDatabase
+from musecbox.sfzdb import SFZDatabase, SFZRecord, VoiceName
 
 @pytest.fixture(scope = 'module')
 def db(tmp_path_factory):
@@ -32,7 +32,7 @@ def sfz_paths():
 
 
 def test_db_instantiation(db):
-	assert isinstance(test_db, SFZDatabase)
+	assert isinstance(db, SFZDatabase)
 
 def test_sfz_insertion(db, sfz_paths):
 	for path in sfz_paths[:2]:
@@ -134,11 +134,7 @@ def test_rank_dating(db, sfz_paths):
 	order = []
 	voice_name = VoiceName('Violins', None)
 	for path in sfz_paths:
-		if path.stem == 'Violins':
-			n += 1
-			db.map_instrument(voice_name, path)
-			order.append(path)
-		elif path.stem == 'Violins-arco':
+		if path.stem == 'Violins' or path.stem == 'Violins-arco':
 			n += 1
 			db.map_instrument(voice_name, path)
 			order.append(path)
