@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog which displays information about the current project,
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from os import linesep
 from pathlib import Path
 from qt_extras import ShutUpQT
@@ -58,15 +56,19 @@ class ProjectInfoDialog(QDialog):
 		self.tbl.setRowCount(len(tracks))
 		center_flags = int(Qt.AlignHCenter | Qt.AlignVCenter)
 		for row, track_widget in enumerate(tracks):
-			item = QTableWidgetItem("%02d" % track_widget.port)
+			item = QTableWidgetItem(f'{track_widget.port:02d}')
 			item.setTextAlignment(center_flags)
 			self.tbl.setItem(row, 0, item)
-			item = QTableWidgetItem("%02d" % track_widget.channel)
+			item = QTableWidgetItem(f'{track_widget.channel:02d}')
 			item.setTextAlignment(center_flags)
-			self.tbl.setItem(row, 1, item)
-			self.tbl.setItem(row, 2, QTableWidgetItem(track_widget.moniker.replace('&', '&&')))
-			self.tbl.setItem(row, 3, QTableWidgetItem(str(track_widget.voice_name).replace('&', '&&')))
-			self.tbl.setItem(row, 4, QTableWidgetItem(str(track_widget.sfz_path).replace('&', '&&')))
+			self.tbl.setItem(row, 1,
+				item)
+			self.tbl.setItem(row, 2,
+				QTableWidgetItem(track_widget.moniker.replace('&', '&&')))
+			self.tbl.setItem(row, 3,
+				QTableWidgetItem(str(track_widget.voice_name).replace('&', '&&')))
+			self.tbl.setItem(row, 4,
+				QTableWidgetItem(str(track_widget.sfz_path).replace('&', '&&')))
 
 		QTimer.singleShot(LAYOUT_COMPLETE_DELAY, self.layout_complete)
 

@@ -17,15 +17,13 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = import-outside-toplevel
-#
 """
 musecbox hosts multiple LiquidSFZ instances for real-time music generation.
 """
 import sys, logging, argparse
 from os import environ
 from pathlib import Path
-from socket import socket, AF_UNIX, SOCK_DGRAM, error as sock_error
+from socket import socket, AF_UNIX, SOCK_DGRAM
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QGuiApplication
@@ -107,7 +105,7 @@ menu.""")
 			SOCKET_PATH.unlink()
 		except FileNotFoundError:
 			pass
-		except sock_error as e:
+		except OSError as e:
 			logging.error('%s: %s', e.__class__.__name__, str(e))
 			return 1
 		else:

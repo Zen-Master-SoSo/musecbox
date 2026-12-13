@@ -17,13 +17,11 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog for selecting SFZ files from either the file system or the
 integrated database.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from functools import partial
 from qt_extras import DevilBox, ShutUpQT
@@ -269,7 +267,7 @@ class SFZFileDialog(QDialog):
 		menu = QMenu(self)
 		item = self.lst_groups.currentItem()
 		if item is not None and item.text() != TEXT_NO_GROUP:
-			remove_group_action = menu.addAction('Delete group "%s"' % item.text())
+			remove_group_action = menu.addAction(f'Delete group "{item.text()}"')
 		add_group_action = menu.addAction(TEXT_NEW_GROUP)
 		action = menu.exec(self.lst_groups.mapToGlobal(position))
 		if action is add_group_action:
@@ -292,7 +290,7 @@ class SFZFileDialog(QDialog):
 		if item is not None:
 			menu = QMenu(self)
 			for group_name in self.db.group_names():
-				menu.addAction('Add to "%s" group' % group_name,
+				menu.addAction(f'Add to "{group_name}" group',
 					partial(self.assign_sfz_to_group, group_name, item))
 			add_group_action = menu.addAction('Add to new group ...')
 			menu.addSeparator()
@@ -355,7 +353,7 @@ class SFZFileDialog(QDialog):
 			self.lbl_selection.setText('All SFZs')
 		else:
 			self.fill_sfz_list(self.db.sfzs(group_name), group_name)
-			self.lbl_selection.setText('Group "%s"' % group_name)
+			self.lbl_selection.setText(f'Group "{group_name}"')
 		self.current_group = group_name
 		self.current_source = SOURCE_TYPE_GROUP
 		self.tree_directories.selectionModel().clearSelection()
@@ -398,7 +396,6 @@ class SFZFileDialog(QDialog):
 			self.db.map_instrument(self.voice_name, self.sfz_path)
 
 	@pyqtSlot()
-	# pylint: disable-next = invalid-name
 	def closeEvent(self, _):
 		pass
 

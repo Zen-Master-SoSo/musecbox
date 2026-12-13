@@ -17,14 +17,11 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog which shows modal when recording.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
-from time import sleep
 from qt_extras import DevilBox, ShutUpQT
 from simple_carla import Plugin, EngineInitFailure
 
@@ -33,7 +30,7 @@ from PyQt5 import uic
 from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir
 from PyQt5.QtWidgets import QApplication, QDialog
 
-from musecbox import set_application_style, carla, main_window, LOG_FORMAT
+from musecbox import set_application_style, carla, LOG_FORMAT
 from musecbox.audio_recorder import AudioRecorder
 
 
@@ -75,9 +72,9 @@ class RecordDialog(QDialog):
 	@pyqtSlot(Plugin)
 	def slot_recorder_ready(self, _):
 		logging.debug('RecordDialog.slot_recorder_ready')
-		for client in set(source_client \
+		for client in { source_client \
 			for patchbay_client in carla().system_audio_in_clients() \
-			for source_client in patchbay_client.audio_input_clients()):
+			for source_client in patchbay_client.audio_input_clients() }:
 			client.connect_audio_outputs_to(self.recorder)
 		QTimer.singleShot(CONNECT_DELAY, self.slot_connections_ready)
 
@@ -104,7 +101,6 @@ class RecordDialog(QDialog):
 		self.recorder.save_as(self.lbl_filename.text())
 
 
-# pylint: disable = duplicate-code
 class TestApp(QApplication):
 
 	def __init__(self):

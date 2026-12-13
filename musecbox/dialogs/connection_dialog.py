@@ -17,14 +17,13 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog which shows Jack connections relevant to the current project.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from itertools import chain
+from typing import ClassVar
 from qt_extras import SigBlock, ShutUpQT
 
 from PyQt5 import uic
@@ -174,8 +173,8 @@ class ConnectionsDialog(QDialog):
 		and when the connection selection list changes.
 		Note: first_selected_cell is always set when this is called.
 		"""
-		connected = set( cell for cell in self.selected_cells \
-			if cell.client.is_connected_to(self.first_selected_cell.client) )
+		connected = { cell for cell in self.selected_cells \
+			if cell.client.is_connected_to(self.first_selected_cell.client) }
 		self.b_disconnect_connector.setEnabled(bool(connected))
 		self.b_connect.setEnabled(bool(self.selected_cells - connected))
 		for conn in self.first_selected_cell.out_connectors:
@@ -202,7 +201,6 @@ class ConnectionsDialog(QDialog):
 	def connector_press_event(self, connector, event):
 		pass
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, event):
 		super().mousePressEvent(event)
 		if self.first_selected_cell:
@@ -218,7 +216,6 @@ class ZoomingView(QGraphicsView):
 		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
-	# pylint: disable-next = invalid-name
 	def wheelEvent(self, event):
 		ctrl = event.modifiers() & Qt.ControlModifier
 		shift = event.modifiers() & Qt.ShiftModifier
@@ -237,7 +234,7 @@ class Cell(QGraphicsItemGroup):
 	row = None
 
 	# Class vars:
-	instances = []
+	instances: ClassVar[list] = []
 	corner_radius = 4
 	pen_width = 0.0
 	pen_color = QColor(80, 80, 80)
@@ -376,14 +373,13 @@ class Cell(QGraphicsItemGroup):
 		return self.mapToScene(QPointF(0, self.boundingRect().center().y()))
 
 	def output_connection_point(self):
-		return self.mapToScene(QPointF(self.boundingRect().right(), self.boundingRect().center().y()))
+		return self.mapToScene(
+			QPointF(self.boundingRect().right(), self.boundingRect().center().y()))
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, event):
 		super().mousePressEvent(event)
 		self.scene().parent().cell_press_event(self, event)
 
-	# pylint: disable-next = invalid-name
 	def mouseMoveEvent(self, event):
 		super().mouseMoveEvent(event)
 		for connector in chain(self.out_connectors, self.in_connectors):
@@ -453,7 +449,6 @@ class Connector(QGraphicsPathItem):
 			if self.selected_state == SELECTED \
 			else __class__.pen)
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, event):
 		super().mousePressEvent(event)
 		self.scene().parent().connector_press_event(self, event)

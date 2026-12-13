@@ -17,13 +17,11 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a custom file dialog with added option for choosing samples_mode.
 """
 
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from functools import partial
 from PyQt5.QtCore import Qt, QDir, QCoreApplication, pyqtSlot

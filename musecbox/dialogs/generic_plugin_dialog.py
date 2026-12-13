@@ -17,8 +17,6 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a generic dialogue with which plugin parameters can be changed.
 """
@@ -85,7 +83,6 @@ class PluginDialog(QDialog):
 	def finished_event(self, _):
 		self.close()
 
-	# pylint: disable-next = invalid-name
 	def closeEvent(self, _):
 		self.sig_closed.emit()
 

@@ -20,7 +20,7 @@
 """
 Provides both horizontal and vertical port widgets.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from functools import partial
 from qt_extras import ShutUpQT, SigBlock
@@ -55,8 +55,7 @@ class PortWidget(QFrame):
 			uic.loadUi(Path(__file__).parent.joinpath(self.ui), self)
 		self.port = port
 		self.source_port_names = [] if saved_state is None \
-			else saved_state["source_port_names"] if "source_port_names" in saved_state \
-			else []
+			else saved_state.get('source_port_names', [])
 		self.setObjectName(f'port{port}')	# allow for styling per port number using style sheets
 		self.is_removing = False
 		self.is_collapsed = None
@@ -171,7 +170,7 @@ class PortWidget(QFrame):
 		PortWidget's input port.
 		"""
 		return set(self.source_port_names) == \
-			set(port.jack_name() for port in self.input_connections()) \
+			{ port.jack_name() for port in self.input_connections() } \
 			if self.midi_input_port() else False
 
 	def midi_input_port(self):
@@ -255,7 +254,8 @@ class PortWidget(QFrame):
 	@pyqtSlot()
 	def slot_remove_self(self):
 		if QMessageBox(QMessageBox.Question, 'Confirm port removal',
-			f'Are you sure you want to remove port {self.port} and its {len(self.track_layout)} tracks?',
+			f'Are you sure you want to remove port {self.port} ' +
+			f'and its {len(self.track_layout)} tracks?',
 			QMessageBox.Ok | QMessageBox.Cancel, self).exec() == QMessageBox.Ok:
 			self.remove_self()
 
@@ -337,11 +337,13 @@ class PortWidget(QFrame):
 				menu.addSeparator()	# ---------------------
 				if isinstance(self, HorizontalPortWidget):
 					action = QAction('Move track to previous slot', self)
-					action.triggered.connect(partial(self.slot_move_track_previous, clicked_track_widget))
+					action.triggered.connect(partial(
+						self.slot_move_track_previous, clicked_track_widget))
 					action.setEnabled(clicked_track_widget.slot > 0)
 					menu.addAction(action)
 					action = QAction('Move track to next slot', self)
-					action.triggered.connect(partial(self.slot_move_track_next, clicked_track_widget))
+					action.triggered.connect(partial(
+						self.slot_move_track_next, clicked_track_widget))
 					action.setEnabled(clicked_track_widget.slot < len(self.track_layout) - 1)
 					menu.addAction(action)
 				action = QAction(f'Remove track "{clicked_track_widget.moniker}"', self)
@@ -367,7 +369,8 @@ class PortWidget(QFrame):
 		dialog.spn_port.setValue(self.port)
 		dialog.spn_port.setEnabled(False)
 		if dialog.exec():
-			voice_name = VoiceName(dialog.cmb_instrument.currentText(), dialog.cmb_voice.currentText())
+			voice_name = VoiceName(dialog.cmb_instrument.currentText(),
+				dialog.cmb_voice.currentText())
 			self.add_track(voice_name, dialog.sfz_path).add_to_carla()
 
 	@pyqtSlot()

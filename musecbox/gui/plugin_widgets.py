@@ -17,16 +17,15 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides base class for widgets which abstract audio plugins.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from math import floor
 from operator import attrgetter
 from itertools import chain
+from typing import ClassVar
 from qt_extras import ShutUpQT, SigBlock
 from qt_extras.list_button import QtListButton
 from qt_extras.autofit import autofit
@@ -431,7 +430,6 @@ class SharedPluginWidget(PluginWidget):
 		self.update_output_connection_ui()
 		self.w_balance.update()
 
-	# pylint: disable-next = method-hidden
 	def update_audio_led(self):
 		"""
 		Dummy function, replaced with either _update_audio_led_stereo or
@@ -579,7 +577,6 @@ class SmallBalanceControl(QWidget):
 			action.triggered.connect(self.plugin_widget.center_panning)
 			self.addAction(action)
 
-	# pylint: disable-next = invalid-name
 	def changeEvent(self, event):
 		if event.type() == QEvent.StyleChange:
 			self.set_styles()
@@ -589,7 +586,6 @@ class SmallBalanceControl(QWidget):
 		self.metrics = QFontMetrics(self.font())
 		self.zero_line_pen.setColor(self.palette().color(QPalette.WindowText))
 
-	# pylint: disable-next = invalid-name
 	def resizeEvent(self, event):
 		self.bounds_rect = QRect(QPoint(0, 0), event.size()).adjusted(0, 0, -1, -1)
 		self.inner_bounds_rect = self.bounds_rect.adjusted(2, 1, 1, 0)
@@ -607,7 +603,6 @@ class SmallBalanceControl(QWidget):
 	def float_to_screen_x(self, float_x):
 		return round(float_x * self.f_scale + self.center_x)
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, event):
 		float_x = self.screen_x_to_float(event.x())
 		self.grabbed_feature = self.nearest_element
@@ -620,24 +615,23 @@ class SmallBalanceControl(QWidget):
 			self.initial_panning = self.plugin_widget.balance_right
 		self.initial_x = float_x
 
-	# pylint: disable-next = invalid-name
 	def mouseReleaseEvent(self, _):
 		self.grabbed_feature = None
 		self.unsetCursor()
 
-	# pylint: disable-next = invalid-name
 	def leaveEvent(self, _):
 		self.grabbed_feature = None
 		self.unsetCursor()
 
-	# pylint: disable-next = invalid-name
 	def mouseMoveEvent(self, event):
 		float_x = self.screen_x_to_float(event.x())
 		if self.grabbed_feature:
 			shift_x = float_x - self.initial_x
 			if self.grabbed_feature.feature == GRAB_CENTER:
-				self.plugin_widget.balance_left = min(1.0, max(-1.0, self.initial_balance_left + shift_x))
-				self.plugin_widget.balance_right = min(1.0, max(-1.0, self.initial_balance_right + shift_x))
+				self.plugin_widget.balance_left = min(1.0, max(
+					-1.0, self.initial_balance_left + shift_x))
+				self.plugin_widget.balance_right = min(1.0, max(
+					-1.0, self.initial_balance_right + shift_x))
 			else:
 				if self.grabbed_feature.feature == GRAB_LEFT_BALANCE:
 					self.plugin_widget.balance_left = min(
@@ -660,14 +654,14 @@ class SmallBalanceControl(QWidget):
 				features.sort(key = attrgetter('distance'))
 				self.nearest_element = features[0]
 			else:
-				self.nearest_element = GrabEvent(GRAB_PANNING, self.plugin_widget.balance_center, float_x)
+				self.nearest_element = GrabEvent(
+					GRAB_PANNING, self.plugin_widget.balance_center, float_x)
 			# Set cursor
 			if self.nearest_element.feature in (GRAB_LEFT_BALANCE, GRAB_RIGHT_BALANCE):
 				self.setCursor(Qt.SplitHCursor)
 			else:
 				self.setCursor(Qt.PointingHandCursor)
 
-	# pylint: disable-next = invalid-name
 	def paintEvent(self, event):
 		painter = QPainter(self)
 		painter.setPen(self.zero_line_pen)
@@ -721,23 +715,20 @@ class SmallSlider(QProgressBar):
 		self.setMaximum(100)
 		self.mouse_down = False
 
-	# pylint: disable-next = invalid-name
 	def wheelEvent(self, event):
 		ctrl = bool(event.modifiers() & Qt.ControlModifier)
-		value = self.value() + (event.angleDelta().y() // 12 if ctrl else event.angleDelta().y() // 120)
+		value = self.value() + (event.angleDelta().y() // 12
+			if ctrl else event.angleDelta().y() // 120)
 		self.setValue(max(0, min(100, value)))
 		event.accept()
 
-	# pylint: disable-next = invalid-name
 	def mousePressEvent(self, event):
 		self._set_value(event)
 		self.mouse_down = True
 
-	# pylint: disable-next = invalid-name
 	def mouseReleaseEvent(self, _):
 		self.mouse_down = False
 
-	# pylint: disable-next = invalid-name
 	def mouseMoveEvent(self, event):
 		if self.mouse_down:
 			self._set_value(event)
@@ -783,7 +774,6 @@ class MonoPeakMeter(PeakMeter):
 		self.anim.setDuration(self.anim_duration)
 		self.bar_width = None
 
-	# pylint: disable-next = invalid-name
 	def setValue(self, value):
 		if value == self.__value:
 			return
@@ -804,11 +794,9 @@ class MonoPeakMeter(PeakMeter):
 	def _display_value(self, value):
 		self.__display_value = value
 
-	# pylint: disable-next = invalid-name
 	def resizeEvent(self, event):
 		self.bar_width = event.size().width()
 
-	# pylint: disable-next = invalid-name
 	def paintEvent(self, _):
 		painter = QPainter(self)
 		painter.drawPixmap(0, 0, self.meter_bg)
@@ -839,7 +827,6 @@ class StereoPeakMeter(PeakMeter):
 		self.bar_width = None
 		self.bar_right_x = None
 
-	# pylint: disable-next = invalid-name
 	def setValues(self, left_value, right_value):
 		if left_value != self.__value_left:
 			self.__value_left = left_value
@@ -876,12 +863,10 @@ class StereoPeakMeter(PeakMeter):
 	def _display_value_right(self, value):
 		self.__display_value_right = value
 
-	# pylint: disable-next = invalid-name
 	def resizeEvent(self, event):
 		self.bar_width = floor((event.size().width() - 2) / 2)
 		self.bar_right_x = self.bar_width + 2
 
-	# pylint: disable-next = invalid-name
 	def paintEvent(self, _):
 		painter = QPainter(self)
 		painter.drawPixmap(0, 0, self.meter_bg, 0, 0, self.bar_width, 125)
@@ -907,7 +892,7 @@ class PluginInfoDialog(QDialog):
 	Trivial popup which displays info about a given plugin.
 	"""
 
-	ov_fields = [
+	ov_fields: ClassVar[list] = [
 		('Moniker', 'moniker'),
 		('Plugin name', 'original_plugin_name'),
 		('Audio inputs', 'audio_in_count'),
@@ -922,7 +907,7 @@ class PluginInfoDialog(QDialog):
 		('Filename', 'filename')
 	]
 
-	param_fields = [
+	param_fields: ClassVar[list] = [
 		('Name', 'name'),
 		('Symbol', 'symbol'),
 		('Comment:', 'comment'),
@@ -968,11 +953,9 @@ class InfoDialogTab(QFrame):
 		super().__init__(parent)
 		top_layout = QVBoxLayout()
 		grid = QGridLayout()
-		row = 0
-		for f in fields:
+		for row, f in enumerate(fields):
 			grid.addWidget(QLabel(f[0], self), row, 0)
 			grid.addWidget(QLabel(str(getattr(inspected_element, f[1])), self), row, 1)
-			row += 1
 		top_layout.addItem(grid)
 		top_layout.addStretch()
 		self.setLayout(top_layout)

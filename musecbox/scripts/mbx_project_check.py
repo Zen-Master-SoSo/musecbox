@@ -17,7 +17,7 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code, too-many-nested-blocks
+#  ruff: noqa: E501
 #
 """
 Checks validity of a MusecBox project.

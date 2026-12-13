@@ -17,13 +17,11 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a dialog which displays information about a MuseScore3 project,
 including MIDI channel numbers and ports.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from mscore import Score
 from qt_extras import ShutUpQT
@@ -53,28 +51,19 @@ class ScoreInfoDialog(QDialog):
 		self.tbl.setHorizontalHeaderLabels(headers)
 
 		self.tbl.setRowCount(len(self.score.channels()))
-		row = 0
-		channels = []
-		for part in self.score.parts():
-			inst = part.instrument()
-			for chan in inst.channels():
-				chan.part_name = part.name
-				chan.inst_name = inst.name
-				channels.append(chan)
-
+		channels = self.score.channels()
 		center_flags = int(Qt.AlignHCenter | Qt.AlignVCenter)
 		channels.sort(key = lambda chan: chan.midi_port * 256 + chan.midi_channel)
-		for chan in channels:
-			item = QTableWidgetItem("%02d" % chan.midi_port)
+		for row, chan in enumerate(channels):
+			item = QTableWidgetItem(f'{chan.midi_port:02d}')
 			item.setTextAlignment(center_flags)
 			self.tbl.setItem(row, 0, item)
-			item = QTableWidgetItem("%02d" % chan.midi_channel)
+			item = QTableWidgetItem(f'{chan.midi_channel:02d}')
 			item.setTextAlignment(center_flags)
 			self.tbl.setItem(row, 1, item)
 			self.tbl.setItem(row, 2, QTableWidgetItem(chan.part_name))
-			self.tbl.setItem(row, 3, QTableWidgetItem(chan.inst_name))
+			self.tbl.setItem(row, 3, QTableWidgetItem(chan.instrument_name))
 			self.tbl.setItem(row, 4, QTableWidgetItem(chan.name))
-			row += 1
 
 		QTimer.singleShot(LAYOUT_COMPLETE_DELAY, self.layout_complete)
 

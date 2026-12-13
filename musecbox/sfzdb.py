@@ -54,7 +54,11 @@ class SFZDatabase:
 		if self.conn is None:
 			self.conn = connect(path or self.db_path())
 			self.conn.execute('PRAGMA foreign_keys = ON')
-			if len(self.conn.execute('SELECT name FROM sqlite_master WHERE type="table"').fetchall()) == 0:
+			if len(self.conn.execute("""
+				SELECT name
+				FROM sqlite_master
+				WHERE type = 'table'
+			""").fetchall()) == 0:
 				self._init_schema()
 			else:
 				self.clean()
@@ -221,7 +225,7 @@ class SFZDatabase:
 		""", (str(path), voice_name.instrument_name, voice_name.voice or DEFAULT_VOICE, time()))
 		self.conn.commit()
 
-	def mappings(self, voice_name: VoiceName, group_name: str = None):
+	def mappings(self, voice_name: VoiceName, group_name = None):
 		"""
 		Returns list of Path mapped to the given "voice_name".
 		Returned list is sorted by order of date added, newest first.
@@ -282,9 +286,7 @@ class SFZDatabase:
 		Returns a sorted list of all mscore channel names + all mapped voices
 		"""
 		voices = [DEFAULT_VOICE]
-		voices.extend(sorted(list(
-			(set(self.mapped_voices()) | set(CHANNEL_NAMES)) - set([DEFAULT_VOICE])
-		)))
+		voices.extend(sorted((set(self.mapped_voices()) | set(CHANNEL_NAMES)) - set(DEFAULT_VOICE)))
 		return voices
 
 	def forget_mapping(self, voice_name: VoiceName, path):
@@ -304,7 +306,7 @@ class SFZDatabase:
 			""", (voice_name.instrument_name, voice_name.voice, str(path)))
 		self.conn.commit()
 
-	def sfzs(self, group_name: str = None) -> list:
+	def sfzs(self, group_name = None) -> list:
 		"""
 		Returns list of SFZRecord.
 		"""
@@ -331,7 +333,7 @@ class SFZDatabase:
 		self.insert_sfzs(paths)
 		return [ SFZRecord(path) for path in paths ]
 
-	def best_match(self, voice_name: VoiceName, group_name: str = None):
+	def best_match(self, voice_name: VoiceName, group_name = None):
 		mapped, unmapped = self.rank_sfzs(voice_name, self.sfzs(group_name), group_name)
 		return mapped[0] if mapped else unmapped[0]
 

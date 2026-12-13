@@ -20,16 +20,17 @@
 """
 Provides AudioRecorder class
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from shutil import move
+from typing import ClassVar
 from simple_carla.qt import QtPlugin
 from PyQt5.QtCore import QDir
 
 
 class AudioRecorder(QtPlugin):
 
-	plugin_def = {
+	plugin_def: ClassVar[dict] = {
 		"name"		: 'StereoRecord',
 		"build"		: 2,
 		"type"		: 4,

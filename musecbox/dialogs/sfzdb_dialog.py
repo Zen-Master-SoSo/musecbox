@@ -17,12 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code
-#
 """
 Provides a database of SFZ files which may be organized by groups.
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from pathlib import Path
 from qt_extras import ShutUpQT
 
@@ -124,8 +122,8 @@ class SFZMaintDialog(QDialog):
 			dlg = AddGroupDialog()
 			if dlg.exec():
 				self.fill_groups()
-				for item in self.lst_groups.findItems(dlg.group_name, Qt.MatchExactly):
-					item.setSelected(True)
+				for grp_item in self.lst_groups.findItems(dlg.group_name, Qt.MatchExactly):
+					grp_item.setSelected(True)
 					break
 				self.fill_sfzs()
 		elif action is action_add_sfzs:
@@ -158,8 +156,8 @@ class SFZMaintDialog(QDialog):
 			self.db.remove_sfz(item.data(Qt.UserRole).path)
 			self.lst_sfzs.takeItem(self.lst_sfzs.row(item))
 		elif action is action_select_all:
-			for item in visible_items:
-				item.setSelected(True)
+			for vis_item in visible_items:
+				vis_item.setSelected(True)
 		elif action is action_remove_selected:
 			self.db.remove_sfzs([ item.data(Qt.UserRole).path \
 				for item in self.lst_sfzs.selectedItems() ])
@@ -277,7 +275,7 @@ class SFZMaintDialog(QDialog):
 		elif cnt == 1:
 			self.lbl_status.setText('1 SFZ')
 		else:
-			self.lbl_status.setText('{} SFZs'.format(cnt))
+			self.lbl_status.setText(f'{cnt} SFZs')
 
 
 if __name__ == "__main__":

@@ -17,8 +17,6 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-#  pylint: disable = duplicate-code, import-outside-toplevel, too-many-lines, broad-exception-caught
-#
 """
 Provides the main application window.
 """
@@ -105,14 +103,13 @@ class MainWindow(QMainWindow):
 
 		if options.Filename:
 			path = Path(options.Filename)
-			if path.exists():
-				if path.suffix.lower() == '.mbxp':
-					try:
-						self.project_definition = json.loads(path.read_text(encoding = 'utf-8'))
-					except json.JSONDecodeError as e:
-						logging.error(e)
-					else:
-						self.project_path = path
+			if path.exists() and path.suffix.lower() == '.mbxp':
+				try:
+					self.project_definition = json.loads(path.read_text(encoding = 'utf-8'))
+				except json.JSONDecodeError as e:
+					logging.error(e)
+				else:
+					self.project_path = path
 
 		set_application_style()
 		with ShutUpQT():
@@ -317,11 +314,7 @@ class MainWindow(QMainWindow):
 
 	def update_ui(self):
 		has_tracks = any(track_widget for track_widget in self.iterate_track_widgets())
-		has_track_plugins = has_tracks and any(track_widget.has_plugins() \
-			for track_widget in self.iterate_track_widgets())
-		has_shared_plugins = len(self.shared_plugin_layout) > 0
 		has_project = bool(self.project_path)
-		has_score = bool(self.source_score_path)
 		self.action_save.setEnabled(self.dirty)
 		self.action_save_as.setEnabled(has_project)
 		self.action_revert.setEnabled(has_project)
@@ -471,8 +464,7 @@ class MainWindow(QMainWindow):
 				set_application_style()
 				self._show_hide_window_elements()
 				self.balance_control_widget.slot_set_lines(setting(KEY_BCWIDGET_LINES, int, 3))
-				if 'exported_wav_file' in self.project_definition \
-					and self.project_definition['exported_wav_file']:
+				if self.project_definition.get('exported_wav_file'):
 					self.wav_file_path = Path(self.project_definition['exported_wav_file'])
 				if ProjectLoadDialog(self, self.project_definition).exec():
 					recent_files().bump(self.project_path)
@@ -733,7 +725,8 @@ class MainWindow(QMainWindow):
 		self.set_dirty()
 
 	def restore_shared_plugin(self, saved_state):
-		plugin_widget = SharedPluginWidget(self, saved_state["plugin_def"], saved_state = saved_state)
+		plugin_widget = SharedPluginWidget(self, saved_state["plugin_def"],
+			saved_state = saved_state)
 		self._append_shared_plugin(plugin_widget)
 		return plugin_widget
 
@@ -772,7 +765,6 @@ class MainWindow(QMainWindow):
 	# -----------------------------------------------------------------
 	# QMainWindow overloads - system calls
 
-	# pylint: disable-next = invalid-name
 	def closeEvent(self, event):
 		logging.debug('closeEvent')
 		if self.okay_to_clear():
@@ -988,7 +980,8 @@ class MainWindow(QMainWindow):
 		from musecbox.dialogs.track_creation_dialog import TrackCreationDialog
 		dialog = TrackCreationDialog(self)
 		if dialog.exec():
-			voice_name = VoiceName(dialog.cmb_instrument.currentText(), dialog.cmb_voice.currentText())
+			voice_name = VoiceName(
+				dialog.cmb_instrument.currentText(), dialog.cmb_voice.currentText())
 			self.port_widget(dialog.spn_port.value()).add_track(
 				voice_name, dialog.sfz_path).add_to_carla()
 
@@ -1464,7 +1457,7 @@ class SocketListener(QThread):
 	def __init__(self):
 		super().__init__()
 		if SOCKET_PATH.exists():
-			raise Exception("SOCKET_PATH already exists!")
+			raise RuntimeError("SOCKET_PATH already exists!")
 		self.socket = socket(AF_UNIX, SOCK_DGRAM)
 		self.socket.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
 		self.socket.bind(str(SOCKET_PATH))
@@ -1492,7 +1485,7 @@ class LoadIndicator(QWidget):
 		self.label = QLabel(self)
 		self.label.setAlignment(Qt.AlignHCenter | Qt.AlignBaseline)
 		self.label.setText('0%')
-		self.bar = LoadIndicatorBar(self)	# pylint: disable = disallowed-name
+		self.bar = LoadIndicatorBar(self)
 		lo = QVBoxLayout()
 		lo.setSpacing(2)
 		lo.setContentsMargins(0,0,0,0)
@@ -1503,7 +1496,6 @@ class LoadIndicator(QWidget):
 		self.label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 		self.bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
-	# pylint: disable-next = invalid-name
 	def setEnabled(self, state):
 		super().setEnabled(state)
 		if not state:
@@ -1531,7 +1523,6 @@ class LoadIndicatorBar(QWidget):
 		self.anim.setDuration(self.anim_duration)
 		QTimer.singleShot(LAYOUT_COMPLETE_DELAY, self.set_bg_color)
 
-	# pylint: disable-next = invalid-name
 	def changeEvent(self, event):
 		if event.type() == QEvent.StyleChange:
 			self.set_bg_color()
@@ -1560,11 +1551,9 @@ class LoadIndicatorBar(QWidget):
 		self.__display_value = value
 		self.update()
 
-	# pylint: disable-next = invalid-name
 	def resizeEvent(self, event):
 		self.__scaling = event.size().width() / 100
 
-	# pylint: disable-next = invalid-name
 	def paintEvent(self, _):
 		painter = QPainter(self)
 		x = int(self.__display_value * self.__scaling)

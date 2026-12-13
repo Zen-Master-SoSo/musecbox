@@ -20,7 +20,7 @@
 """
 Provides synth plugin used by TrackWidget and SFZPreviewer
 """
-import logging	 # pylint: disable = unused-import
+import logging	 # noqa: F401
 from os import unlink
 from tempfile import mkstemp
 from PyQt5.QtCore import Qt, pyqtSignal
