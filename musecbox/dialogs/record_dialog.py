@@ -20,20 +20,21 @@
 """
 Provides a dialog which shows modal when recording.
 """
-import logging	 # noqa: F401
+import logging  # noqa: F401
 from pathlib import Path
-from qt_extras import DevilBox, ShutUpQT
-from simple_carla import Plugin, EngineInitFailure
+from shutil import move
+from typing import ClassVar
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir
+from PyQt5.QtCore import QDir, Qt, QTimer, pyqtSlot
 from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QApplication, QDialog, QFileDialog
+from qt_extras import DevilBox, ShutUpQT
+from simple_carla import EngineInitFailure, Plugin
+from simple_carla.qt import QtPlugin
 
-from musecbox import set_application_style, carla, LOG_FORMAT, RENDER_FILE_TYPE
-from musecbox.audio_recorder import AudioRecorder
-
+from musecbox import LOG_FORMAT, RENDER_FILE_TYPE, carla, set_application_style
 
 CONNECT_DELAY	= 300
 START_DELAY		= 500
@@ -52,14 +53,15 @@ class RecordDialog(QDialog):
 		self.recorder.sig_ready.connect(self.slot_recorder_ready, type = Qt.QueuedConnection)
 		self.icon_paused = QIcon.fromTheme("media-playback-pause")
 		self.icon_playing = QIcon.fromTheme("media-playback-start")
+		self.icon_record = QIcon.fromTheme("media-record")
+		self.icon_stop = QIcon.fromTheme("media-playback-stop")
 		self.finished.connect(self.cleanup)
 		self.auto_start = False
 		self.auto_stop = False
-		self.transport_state = None
-		self.transport_frame = None
+		self.recording_started = False
 		self.chk_auto_start.stateChanged.connect(self.slot_autostart_state_changed)
 		self.chk_auto_stop.stateChanged.connect(self.slot_autostop_state_changed)
-		self.b_start.clicked.connect(self.slot_start_clicked)
+		self.b_start.toggled.connect(self.slot_start_toggled)
 		self.b_save.clicked.connect(self.slot_save)
 		self.b_cancel.clicked.connect(self.close)
 		self.timer = QTimer()
@@ -83,49 +85,52 @@ class RecordDialog(QDialog):
 	@pyqtSlot()
 	def slot_connections_ready(self):
 		self.lbl_recorder_state.setText('Ready')
-		self.update_ui()
+		self.slot_timer_timeout()
 		self.timer.start()
 
 	@pyqtSlot(int)
 	def slot_autostart_state_changed(self, state):
 		self.auto_start = bool(state)
-		self.update_ui()
 
 	@pyqtSlot(int)
 	def slot_autostop_state_changed(self, state):
 		self.auto_stop = bool(state)
-		self.update_ui()
 
 	@pyqtSlot(bool)
-	def slot_start_clicked(self, state):
-		logging.debug('Start button is %s', state)
+	def slot_start_toggled(self, state):
 		if state:
+			self.chk_auto_start.setChecked(False)
+			self.auto_start = False
+			self.lbl_recorder_state.setText('Starting')
 			self.recorder.record()
+			self.b_start.setIcon(self.icon_stop)
 		else:
+			self.chk_auto_stop.setChecked(False)
+			self.auto_stop = False
+			self.lbl_recorder_state.setText('Stopping')
 			self.recorder.stop()
-		self.update_ui()
-
-	def update_ui(self):
-		info = carla().get_transport_info()
-		self.b_state.setIcon(self.icon_playing if info['playing']
-			else self.icon_paused)
-		self.b_start.setIcon(self.icon_paused if self.recorder.is_recording()
-			else self.icon_playing)
-		self.b_start.setEnabled(not self.auto_start and not info['playing'] \
-			or info['playing'] and not self.auto_stop)
-		self.lbl_frame.setText(f'{info["frame"]:,}'.replace(',', ' '))
-		if path := self.recorder.temp_path:
-			self.lbl_tempfile.setText(path.name)
-		else:
-			self.lbl_tempfile.setText('')
-		if self.auto_start and info['playing']:
-			self.recorder.record()
-		elif self.auto_stop and not info['playing']:
-			self.recorder.stop()
+			self.b_start.setIcon(self.icon_record)
 
 	@pyqtSlot()
 	def slot_timer_timeout(self):
-		self.update_ui()
+		info = carla().get_transport_info()
+		playing = info['playing']
+		recording = self.recorder.is_recording()
+		if recording and not self.recording_started:
+			if path := self.recorder.temp_path:
+				self.recording_started = True
+				self.lbl_tempfile.setText(path.name)
+				self.lbl_tempfile.setEnabled(True)
+				self.b_save.setEnabled(True)
+		self.b_state.setIcon(self.icon_playing if playing else self.icon_paused)
+		self.lbl_frame.setText(f'{info["frame"]:,}'.replace(',', ' '))
+		self.lbl_frame.setEnabled(playing)
+		if self.auto_start and playing and not recording:
+			self.b_start.setChecked(True)
+		elif self.auto_stop and recording and not playing:
+			self.b_start.setChecked(False)
+		else:
+			self.lbl_recorder_state.setText('Recording' if recording else 'Ready')
 
 	@pyqtSlot()
 	def slot_save(self):
@@ -139,6 +144,63 @@ class RecordDialog(QDialog):
 		logging.debug('RecordDialog.cleanup: removing "%s"', self.recorder)
 		self.recorder.remove_from_carla()
 		del self.recorder
+
+
+class AudioRecorder(QtPlugin):
+
+	plugin_def: ClassVar[dict] = {
+		"name"		: 'StereoRecord',
+		"build"		: 2,
+		"type"		: 4,
+		"filename"	: 'sc_record.lv2',
+		"label"		: 'https://github.com/brummer10/screcord#stereo_record',
+		"uniqueId"	: 0
+	}
+
+	def __init__(self):
+		super().__init__()
+		self.directory_path = Path(QDir.homePath()) / 'lv2record'
+		self.directory_path.mkdir(exist_ok = True)
+		self.startup_files = set(self.directory_path.iterdir())
+
+	def ready(self):
+		super().ready()
+		self.parameter('FORM').value = 0.0
+
+	def record(self):
+		self.cleanup()
+		self.parameter('REC').value = 1.0
+
+	def stop(self):
+		self.parameter('REC').value = 0.0
+
+	def is_recording(self):
+		return bool(self.parameter('REC').value)
+
+	@property
+	def temp_path(self):
+		"""
+		Returns a Path pointing to the file that the plugin is recording to.
+		The file is created only when the plugin starts recording.
+		"""
+		new_paths = set(self.directory_path.iterdir()) - self.startup_files
+		if len(new_paths) == 0:
+			return None
+		if len(new_paths) == 1:
+			return new_paths.pop()
+		raise RuntimeWarning('Multiple files saved by lv2record')
+
+	def save_as(self, filename):
+		logging.debug('AudioRecorder.save_as "%s"', filename)
+		move(self.temp_path, filename)
+
+	def got_removed(self):
+		logging.debug('AudioRecorder.got_removed - cleaning up')
+		self.cleanup()
+
+	def cleanup(self):
+		for path in set(self.directory_path.iterdir()) - self.startup_files:
+			path.unlink()
 
 
 class TestApp(QApplication):
