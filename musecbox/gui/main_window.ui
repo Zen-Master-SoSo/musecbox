@@ -363,10 +363,6 @@
    <addaction name="separator"/>
    <addaction name="action_add_track"/>
    <addaction name="separator"/>
-   <addaction name="action_transport_rewind"/>
-   <addaction name="action_transport_start"/>
-   <addaction name="action_transport_stop"/>
-   <addaction name="separator"/>
    <addaction name="action_record"/>
   </widget>
   <action name="action_open">
@@ -865,30 +861,6 @@
     <string>&amp;Copy SFZ paths to clipboard</string>
    </property>
   </action>
-  <action name="action_transport_start">
-   <property name="icon">
-    <iconset theme="media-playback-start">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Start transport</string>
-   </property>
-   <property name="toolTip">
-    <string>Start the JACK transport. Other applications will begin playing.</string>
-   </property>
-  </action>
-  <action name="action_transport_stop">
-   <property name="icon">
-    <iconset theme="media-playback-stop">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Transport stop</string>
-   </property>
-   <property name="toolTip">
-    <string>Stop the JACK transport</string>
-   </property>
-  </action>
   <action name="action_record">
    <property name="icon">
     <iconset theme="media-record">
@@ -899,18 +871,6 @@
    </property>
    <property name="toolTip">
     <string>Rewind the transport to 0 and start recording</string>
-   </property>
-  </action>
-  <action name="action_transport_rewind">
-   <property name="icon">
-    <iconset theme="media-seek-backward">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Rewind</string>
-   </property>
-   <property name="toolTip">
-    <string>Rewind the JACK transport to position 0</string>
    </property>
   </action>
   <action name="action_open_in_terminal">

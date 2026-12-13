@@ -42,23 +42,38 @@ class AudioRecorder(QtPlugin):
 	def __init__(self):
 		super().__init__()
 		self.directory_path = Path(QDir.homePath()) / 'lv2record'
-		self.startup_files = None
+		self.directory_path.mkdir(exist_ok = True)
+		self.startup_files = set(self.directory_path.iterdir())
+
+	def ready(self):
+		super().ready()
+		self.parameter('FORM').value = 0.0
 
 	def record(self):
-		self.parameter('FORM').value = 0.0
 		self.parameter('REC').value = 1.0
-		self.startup_files = set(self.directory_path.iterdir()) \
-			if self.directory_path.exists() else []
+
+	def stop(self):
+		self.parameter('REC').value = 0.0
+
+	def is_recording(self):
+		return bool(self.parameter('REC').value)
+
+	@property
+	def temp_path(self):
+		"""
+		Returns a Path pointing to the file that the plugin is recording to.
+		The file is created only when the plugin starts recording.
+		"""
+		new_paths = set(self.directory_path.iterdir()) - self.startup_files
+		if len(new_paths) == 0:
+			return None
+		if len(new_paths) == 1:
+			return new_paths.pop()
+		raise RuntimeWarning('Multiple files saved by lv2record')
 
 	def save_as(self, filename):
 		logging.debug('AudioRecorder.save_as "%s"', filename)
-		self.parameter('REC').value = 0.0
-		new_paths = set(self.directory_path.iterdir()) - self.startup_files
-		if len(new_paths) == 0:
-			raise RuntimeError('Nothing saved by lv2record')
-		if len(new_paths) > 1:
-			raise RuntimeWarning('Multiple files saved by lv2record')
-		move(new_paths.pop(), filename)
+		move(self.temp_path, filename)
 
 	def got_removed(self):
 		logging.debug('AudioRecorder.got_removed - cleaning up')

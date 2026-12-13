@@ -51,7 +51,7 @@ from simple_carla import (Plugin, Parameter, CarlaPluginDialog,
 from musecbox import (carla, set_main_window, recent_files, recent_plugins, bump_recent_plugin,
 	setting, set_setting, sync_settings, styles, set_application_style, xdg_open,
 	open_in_terminal, plugin_display_name, APPLICATION_NAME, APP_PATH, SOCKET_PATH,
-	CARRIAGE_RETURN, SUPPORTED_FILE_TYPES, MUSESCORE_FILE_TYPES, RENDER_FILE_TYPE,
+	CARRIAGE_RETURN, SUPPORTED_FILE_TYPES, MUSESCORE_FILE_TYPES,
 	PROJECT_OPTION_KEYS, DEFAULT_STYLE, KEY_STYLE, KEY_RECENT_PROJECT_DIR,
 	KEY_RECENT_SCORE_DIR, KEY_SHOW_PORT_INPUTS, KEY_SHOW_INDICATORS,
 	KEY_SHOW_PLUGIN_VOLUME, KEY_SHOW_BALANCE, KEY_SHOW_SHARED_PLUGINS,
@@ -255,9 +255,6 @@ class MainWindow(QMainWindow):
 		self.action_show_sfzdb.triggered.connect(self.slot_show_sfzdb)
 
 		# Toolbar actions
-		self.action_transport_rewind.triggered.connect(self.slot_transport_rewind)
-		self.action_transport_start.triggered.connect(self.slot_transport_start)
-		self.action_transport_stop.triggered.connect(self.slot_transport_stop)
 		self.action_record.triggered.connect(self.slot_record)
 
 		# Pushbutton events
@@ -1300,27 +1297,10 @@ class MainWindow(QMainWindow):
 		if self.wav_file_path:
 			save_path = self.wav_file_path
 		elif self.source_score_path:
-			save_path = self.project_path.parent / (self.source_score_path.stem + '.wav')
+			save_path = self.source_score_path.parent / self.source_score_path.stem
 		else:
-			save_path = self.project_path.parent / (self.project_path.stem + '.wav')
-		filename, _ = QFileDialog.getSaveFileName(
-			self, "Save audio to ...", str(save_path), RENDER_FILE_TYPE)
-		if filename:
-			self.wav_file_path = Path(filename)
-			logging.debug('Save audio to %s', self.wav_file_path)
-			RecordDialog(self, self.wav_file_path).exec()
-
-	@pyqtSlot()
-	def slot_transport_start(self):
-		carla().transport_play()
-
-	@pyqtSlot()
-	def slot_transport_stop(self):
-		carla().transport_pause()
-
-	@pyqtSlot()
-	def slot_transport_rewind(self):
-		carla().transport_relocate(0)
+			save_path = self.project_path.parent / self.project_path.stem
+		RecordDialog(self, save_path).exec()
 
 	@pyqtSlot(bool)
 	def slot_clear_xruns(self):
