@@ -61,7 +61,7 @@ from simple_carla.qt import CarlaQt
 from xdg_soso import XDGSetup, XDGMime
 
 
-__version__ = "0.18.0"
+__version__ = "0.19.0"
 
 VENDOR_NAME				= 'ZenSoSo'
 APPLICATION_NAME		= 'MusecBox'
