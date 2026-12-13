@@ -283,7 +283,7 @@ class SFZDatabase:
 		"""
 		voices = [DEFAULT_VOICE]
 		voices.extend(sorted(list(
-			(set(self.mapped_voices()) | set(CHANNEL_NAMES)) - set([DEFAULT_VOICE])
+			(set(self.mapped_voices()) | set(CHANNEL_NAMES)) - set(DEFAULT_VOICE)
 		)))
 		return voices
 
@@ -304,7 +304,7 @@ class SFZDatabase:
 			""", (voice_name.instrument_name, voice_name.voice, str(path)))
 		self.conn.commit()
 
-	def sfzs(self, group_name: str = None) -> list:
+	def sfzs(self, group_name = None) -> list:
 		"""
 		Returns list of SFZRecord.
 		"""
@@ -331,7 +331,7 @@ class SFZDatabase:
 		self.insert_sfzs(paths)
 		return [ SFZRecord(path) for path in paths ]
 
-	def best_match(self, voice_name: VoiceName, group_name: str = None):
+	def best_match(self, voice_name: VoiceName, group_name = None):
 		mapped, unmapped = self.rank_sfzs(voice_name, self.sfzs(group_name), group_name)
 		return mapped[0] if mapped else unmapped[0]
 

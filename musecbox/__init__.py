@@ -408,8 +408,8 @@ class MusecBoxSetup(XDGSetup):
 			'designed to be tightly integrated with MuseScore.'
 		self.categories = ['AudioVideo', 'Audio']
 		self.keywords = ['Audio', 'Sound', 'jackd', 'lv2', 'MIDI', 'SFZ']
-		self.application_icon = APP_PATH.joinpath('res', 'application_icon.svg')
-		self.file_icon = APP_PATH.joinpath('res', 'file_icon.svg')
+		self.application_icon = APP_PATH / 'res' / 'application_icon.svg'
+		self.file_icon = APP_PATH / 'res' / 'file_icon.svg'
 		self.custom_mime_type = XDGMime('application/x-musecbox', '*.mbxp',
 			comment = 'MusecBox project', subclass_of = 'application/json')
 		self.append_mime_type(XDGMime('application/x-musecbox-tracks', '*.mbxt',

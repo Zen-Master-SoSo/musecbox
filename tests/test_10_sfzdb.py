@@ -1,10 +1,28 @@
-import pytest, logging
-from pathlib import Path
-from mscore import VoiceName
-from musecbox.sfzdb import SFZDatabase, SFZRecord
+#  musecbox/tests/test_10_sfzdb.py
+#
+#  Copyright 2026 Leon Dionne <ldionne@dridesign.sh.cn>
+#
+#  This program is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program; if not, write to the Free Software
+#  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+#  MA 02110-1301, USA.
+#
+import logging	# noqa: F401
+import pytest
+from . import *
+from musecbox.sfzdb import SFZDatabase
 
-
-@pytest.fixture(scope = 'session')
+@pytest.fixture(scope = 'module')
 def db(tmp_path_factory):
 	return SFZDatabase(tmp_path_factory.mktemp("data") / "sfzs.db")
 
@@ -12,6 +30,9 @@ def db(tmp_path_factory):
 def sfz_paths():
 	return list(Path(__file__).parent.joinpath('sfzs').iterdir())
 
+
+def test_db_instantiation(db):
+	assert isinstance(test_db, SFZDatabase)
 
 def test_sfz_insertion(db, sfz_paths):
 	for path in sfz_paths[:2]:
@@ -129,3 +150,5 @@ def test_rank_dating(db, sfz_paths):
 	for m,o in zip(mapped, reversed(order)):
 		assert m.path == o
 
+
+#  end musecbox/tests/test_10_sfzdb.py
