@@ -39,7 +39,7 @@ from musecbox import LOG_FORMAT, RENDER_FILE_TYPE, carla, set_application_style
 CONNECT_DELAY	= 300
 START_DELAY		= 500
 STOP_DELAY		= 1500
-TIMER_MS		= 200
+TIMER_MS		= 135
 
 
 class RecordDialog(QDialog):
@@ -55,18 +55,16 @@ class RecordDialog(QDialog):
 		self.icon_playing = QIcon.fromTheme("media-playback-start")
 		self.icon_record = QIcon.fromTheme("media-record")
 		self.icon_stop = QIcon.fromTheme("media-playback-stop")
-		self.finished.connect(self.cleanup)
-		self.auto_start = False
-		self.auto_stop = False
 		self.recording_started = False
-		self.chk_auto_start.stateChanged.connect(self.slot_autostart_state_changed)
-		self.chk_auto_stop.stateChanged.connect(self.slot_autostop_state_changed)
-		self.b_start.toggled.connect(self.slot_start_toggled)
-		self.b_save.clicked.connect(self.slot_save)
-		self.b_cancel.clicked.connect(self.close)
+		self.may_auto_start = False
+		self.may_auto_stop = False
 		self.timer = QTimer()
 		self.timer.setInterval(TIMER_MS)
 		self.timer.timeout.connect(self.slot_timer_timeout)
+		self.b_start.toggled.connect(self.slot_start_toggled)
+		self.b_save.clicked.connect(self.slot_save)
+		self.b_cancel.clicked.connect(self.close)
+		self.finished.connect(self.cleanup)
 		try:
 			self.recorder.add_to_carla()
 		except Exception as e:
@@ -85,52 +83,60 @@ class RecordDialog(QDialog):
 	@pyqtSlot()
 	def slot_connections_ready(self):
 		self.lbl_recorder_state.setText('Ready')
+		self.b_start.setEnabled(True)
 		self.slot_timer_timeout()
 		self.timer.start()
-
-	@pyqtSlot(int)
-	def slot_autostart_state_changed(self, state):
-		self.auto_start = bool(state)
-
-	@pyqtSlot(int)
-	def slot_autostop_state_changed(self, state):
-		self.auto_stop = bool(state)
 
 	@pyqtSlot(bool)
 	def slot_start_toggled(self, state):
 		if state:
-			self.chk_auto_start.setChecked(False)
-			self.auto_start = False
+			self.b_start.setIcon(self.icon_stop)
 			self.lbl_recorder_state.setText('Starting')
 			self.recorder.record()
-			self.b_start.setIcon(self.icon_stop)
 		else:
-			self.chk_auto_stop.setChecked(False)
-			self.auto_stop = False
+			self.b_start.setIcon(self.icon_record)
 			self.lbl_recorder_state.setText('Stopping')
 			self.recorder.stop()
-			self.b_start.setIcon(self.icon_record)
 
 	@pyqtSlot()
 	def slot_timer_timeout(self):
 		info = carla().get_transport_info()
 		playing = info['playing']
 		recording = self.recorder.is_recording()
-		if recording and not self.recording_started:	# noqa: SIM102
+		self.b_state.setIcon(self.icon_playing if playing else self.icon_paused)
+		self.lbl_frame.setText(f'{info["frame"]:,}'.replace(',', ' '))
+		self.lbl_frame.setEnabled(playing)
+
+		if recording and not self.recording_started:
 			if path := self.recorder.temp_path:
 				self.recording_started = True
 				self.lbl_tempfile.setText(path.name)
 				self.lbl_tempfile.setEnabled(True)
 				self.b_save.setEnabled(True)
-		self.b_state.setIcon(self.icon_playing if playing else self.icon_paused)
-		self.lbl_frame.setText(f'{info["frame"]:,}'.replace(',', ' '))
-		self.lbl_frame.setEnabled(playing)
-		if self.auto_start and playing and not recording:
-			self.b_start.setChecked(True)
-		elif self.auto_stop and recording and not playing:
-			self.b_start.setChecked(False)
+				self.lbl_recorder_state.setText('Recording')
+
+		if playing:
+			if recording:
+				# playing and recording
+				self.may_auto_stop = self.chk_auto_stop.isChecked()
+			else:
+				# playing and not recording
+				if self.may_auto_start:
+					self.b_start.setChecked(True)
+					self.may_auto_start = False
+				else:
+					self.lbl_recorder_state.setText('Idle')
 		else:
-			self.lbl_recorder_state.setText('Recording' if recording else 'Ready')
+			if recording:
+				# not playing and recording
+				if self.may_auto_stop:
+					self.b_start.setChecked(False)
+					self.may_auto_stop = False
+			else:
+				# not playing and not recording
+				self.lbl_recorder_state.setText('Stopped')
+				self.may_auto_start = self.chk_auto_start.isChecked()
+				self.recording_started = False
 
 	@pyqtSlot()
 	def slot_save(self):
@@ -141,7 +147,6 @@ class RecordDialog(QDialog):
 		self.close()
 
 	def cleanup(self):
-		logging.debug('RecordDialog.cleanup: removing "%s"', self.recorder)
 		self.recorder.remove_from_carla()
 		del self.recorder
 
@@ -195,10 +200,10 @@ class AudioRecorder(QtPlugin):
 		move(self.temp_path, filename)
 
 	def got_removed(self):
-		logging.debug('AudioRecorder.got_removed - cleaning up')
 		self.cleanup()
 
 	def cleanup(self):
+		logging.debug('AudioRecorder cleaning up')
 		for path in set(self.directory_path.iterdir()) - self.startup_files:
 			path.unlink()
 
