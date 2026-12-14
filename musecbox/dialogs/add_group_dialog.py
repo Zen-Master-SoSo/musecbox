@@ -21,19 +21,32 @@
 Provides a dlg for selecting SFZ files from either the file system or the
 integrated database.
 """
-import logging	 # noqa: F401
+import logging
 from pathlib import Path
-from qt_extras import ShutUpQT
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir, QPoint, QModelIndex, QItemSelection
-from PyQt5.QtWidgets import (QApplication, QDialog, QFileSystemModel,
-	QAbstractItemView, QDialogButtonBox, QListWidgetItem, QMenu)
+from PyQt5.QtCore import QDir, QItemSelection, QModelIndex, QPoint, Qt, QTimer, pyqtSlot
+from PyQt5.QtWidgets import (
+	QAbstractItemView,
+	QApplication,
+	QDialog,
+	QDialogButtonBox,
+	QFileSystemModel,
+	QListWidgetItem,
+	QMenu,
+)
+from qt_extras import ShutUpQT
 
 # musecbox imports
-from musecbox import (setting, set_setting, set_application_style,
-	KEY_SFZ_DIR, LAYOUT_COMPLETE_DELAY, LOG_FORMAT)
+from musecbox import (
+	KEY_SFZ_DIR,
+	LAYOUT_COMPLETE_DELAY,
+	LOG_FORMAT,
+	set_application_style,
+	set_setting,
+	setting,
+)
 from musecbox.sfzdb import SFZDatabase
 
 KEY_CURRENT_DIRECTORY	= 'AddGroupDialog/CurrentDirectory'

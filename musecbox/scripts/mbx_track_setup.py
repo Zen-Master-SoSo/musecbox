@@ -22,11 +22,17 @@ Allows you to create a track setup (JSON -encoded array of settings)
 from a MuseScore3 score, using the same graphical interface available from the
 MusecBox application.
 """
-import logging, argparse, sys, json
+import argparse
+import json
+import logging
+import sys
 from pathlib import Path
+
 from PyQt5.QtWidgets import QApplication
-from musecbox import set_application_style, LOG_FORMAT
+
+from musecbox import LOG_FORMAT, set_application_style
 from musecbox.dialogs.score_import_dialog import ScoreImportDialog
+
 
 def main():
 	p = argparse.ArgumentParser()

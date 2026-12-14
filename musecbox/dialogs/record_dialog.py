@@ -20,7 +20,7 @@
 """
 Provides a dialog which shows modal when recording.
 """
-import logging  # noqa: F401
+import logging
 from pathlib import Path
 from shutil import move
 from typing import ClassVar
@@ -116,7 +116,7 @@ class RecordDialog(QDialog):
 		info = carla().get_transport_info()
 		playing = info['playing']
 		recording = self.recorder.is_recording()
-		if recording and not self.recording_started:
+		if recording and not self.recording_started:	# noqa: SIM102
 			if path := self.recorder.temp_path:
 				self.recording_started = True
 				self.lbl_tempfile.setText(path.name)

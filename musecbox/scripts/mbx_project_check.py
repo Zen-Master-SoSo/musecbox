@@ -25,11 +25,16 @@ Checks that all .sfz files exist and are readable. Optionally checks each SFZ
 to see whether all the samples needed exist and are readable.
 This script will return a non-zero value if any given project has problems.
 """
-import logging, argparse, sys, json
-from os import access, R_OK
+import argparse
+import json
+import logging
+import sys
+from os import R_OK, access
 from pathlib import Path
+
 from rich import print as rprint
 from sfzen import SFZ
+
 from musecbox import LOG_FORMAT
 
 ERR_MISSING_PROJECT	= 0b000000001

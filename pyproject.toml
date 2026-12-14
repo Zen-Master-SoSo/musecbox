@@ -48,7 +48,7 @@ push = false
 line-length = 100
 
 [tool.ruff.lint]
-ignore = ["LOG015", "I001", "RUF100", "BLE001", "DTZ005", "B019"]
+ignore = ["LOG015", "BLE001", "DTZ005"]
 extend-select = ["E501"]
 
 [tool.ruff.format]

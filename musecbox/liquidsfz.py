@@ -20,11 +20,12 @@
 """
 Provides synth plugin used by TrackWidget and SFZPreviewer
 """
-import logging	 # noqa: F401
 from os import unlink
 from tempfile import mkstemp
+
 from PyQt5.QtCore import Qt, pyqtSignal
 from simple_carla.qt import QtPlugin
+
 from musecbox import carla
 
 

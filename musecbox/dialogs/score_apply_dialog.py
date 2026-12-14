@@ -20,18 +20,17 @@
 """
 Provides a dialog used for verifying channel assignments when applying a score to a MuseScore3 file.
 """
-import logging	 # noqa: F401
 from pathlib import Path
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer
+from PyQt5.QtCore import Qt, QTimer, pyqtSlot
 from PyQt5.QtGui import QPalette
-from PyQt5.QtWidgets import QApplication, QDialog, QTableWidgetItem, QHeaderView, QStyle
-
+from PyQt5.QtWidgets import QApplication, QDialog, QHeaderView, QStyle, QTableWidgetItem
 from qt_extras import ShutUpQT
-from musecbox.score_fixer import ScoreFixer
+
 from musecbox import LAYOUT_COMPLETE_DELAY
+from musecbox.score_fixer import ScoreFixer
 
 CHAR_OK = '😊'
 CHAR_HAS_MISSING = '😕'

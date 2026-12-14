@@ -20,12 +20,12 @@
 """
 Modifies the channel assignments in a MuseScore3 score to match a MusecBox project.
 """
-import logging	 # noqa: F401
 from collections import namedtuple
-from operator import attrgetter
 from datetime import datetime
-from shutil import copy2 as copy
+from operator import attrgetter
 from pathlib import Path
+from shutil import copy2 as copy
+
 from mscore import Score, VoiceName
 from mscore.fuzzy import FuzzyVoice, FuzzyVoiceCandidate
 

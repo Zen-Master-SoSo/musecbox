@@ -20,31 +20,54 @@
 """
 Provides vertical and horizontal track widgets.
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from functools import partial
 from itertools import chain
-from qt_extras import SigBlock, ShutUpQT, DevilBox
-from qt_extras.autofit import autofit
-from qt_extras.list_button import QtListButton
-from qt_extras.list_layout import HListLayout, VListLayout
-from simple_carla import CarlaPluginDialog
-from simple_carla.qt import Plugin, PatchbayPort
-from sfzen import SFZ
-from sfzen.cleaners.liquidsfz import clean as liquid_clean
+from pathlib import Path
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QVariant, QTimer, QPoint
-from PyQt5.QtWidgets import (QApplication, QMessageBox, QInputDialog, QFrame,
-	QHBoxLayout, QAction, QMenu, QGraphicsColorizeEffect)
+from PyQt5.QtCore import QPoint, Qt, QTimer, QVariant, pyqtSignal, pyqtSlot
+from PyQt5.QtWidgets import (
+	QAction,
+	QApplication,
+	QFrame,
+	QGraphicsColorizeEffect,
+	QHBoxLayout,
+	QInputDialog,
+	QMenu,
+	QMessageBox,
+)
+from qt_extras import DevilBox, ShutUpQT, SigBlock
+from qt_extras.autofit import autofit
+from qt_extras.list_button import QtListButton
+from qt_extras.list_layout import HListLayout, VListLayout
+from sfzen import SFZ
+from sfzen.cleaners.liquidsfz import clean as liquid_clean
+from simple_carla import CarlaPluginDialog
+from simple_carla.qt import PatchbayPort, Plugin
 
 # musecbox imports
-from musecbox import (carla, main_window, recent_plugins, bump_recent_plugin, setting, xdg_open,
-	plugin_display_name, TEXT_NO_CONN, TEXT_MULTI_CONN, KEY_SHOW_INDICATORS,
-	KEY_SHOW_PLUGIN_VOLUME, KEY_AUTO_CONNECT)
-from musecbox.gui.plugin_widgets import (TrackPluginWidget, VerticalTrackPluginWidget,
-	HorizontalTrackPluginWidget, MIDIIndicator)
+from musecbox import (
+	KEY_AUTO_CONNECT,
+	KEY_SHOW_INDICATORS,
+	KEY_SHOW_PLUGIN_VOLUME,
+	TEXT_MULTI_CONN,
+	TEXT_NO_CONN,
+	bump_recent_plugin,
+	carla,
+	main_window,
+	plugin_display_name,
+	recent_plugins,
+	setting,
+	xdg_open,
+)
+from musecbox.gui.plugin_widgets import (
+	HorizontalTrackPluginWidget,
+	MIDIIndicator,
+	TrackPluginWidget,
+	VerticalTrackPluginWidget,
+)
 from musecbox.liquidsfz import LiquidSFZ
 
 SPINNER_DEBOUNCE = 250

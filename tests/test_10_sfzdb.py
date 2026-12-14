@@ -17,10 +17,14 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-import logging	# noqa: F401
+import logging  # noqa: F401
+
 import pytest
-from . import *
+
 from musecbox.sfzdb import SFZDatabase, SFZRecord, VoiceName
+
+from . import *
+
 
 @pytest.fixture(scope = 'module')
 def db(tmp_path_factory):

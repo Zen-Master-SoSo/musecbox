@@ -20,11 +20,17 @@
 """
 Displays information about a saved MusecBox project.
 """
-import logging, argparse, sys, json
-from os import access, R_OK
+import argparse
+import json
+import logging
+import sys
+from os import R_OK, access
 from pathlib import Path
+
 from rich import print as rprint
-from musecbox import PROJECT_OPTION_KEYS, LOG_FORMAT
+
+from musecbox import LOG_FORMAT, PROJECT_OPTION_KEYS
+
 
 def print_sfz(sfz_path):
 	print(sfz_path, end='')

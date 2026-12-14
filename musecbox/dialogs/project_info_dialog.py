@@ -20,18 +20,23 @@
 """
 Provides a dialog which displays information about the current project,
 """
-import logging	 # noqa: F401
 from os import linesep
 from pathlib import Path
-from qt_extras import ShutUpQT
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir
-from PyQt5.QtWidgets import QFileDialog, QDialog, QTableWidgetItem, QHeaderView
+from PyQt5.QtCore import QDir, Qt, QTimer, pyqtSlot
+from PyQt5.QtWidgets import QDialog, QFileDialog, QHeaderView, QTableWidgetItem
+from qt_extras import ShutUpQT
 
-from musecbox import (setting, set_setting, main_window,
-	KEY_RECENT_EXPORT_DIR, TRACK_DEF_FILE_TYPE, LAYOUT_COMPLETE_DELAY)
+from musecbox import (
+	KEY_RECENT_EXPORT_DIR,
+	LAYOUT_COMPLETE_DELAY,
+	TRACK_DEF_FILE_TYPE,
+	main_window,
+	set_setting,
+	setting,
+)
 
 
 class ProjectInfoDialog(QDialog):

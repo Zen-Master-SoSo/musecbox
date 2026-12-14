@@ -20,20 +20,25 @@
 """
 Provides a dialog which shows Jack connections relevant to the current project.
 """
-import logging	 # noqa: F401
-from pathlib import Path
 from itertools import chain
+from pathlib import Path
 from typing import ClassVar
-from qt_extras import SigBlock, ShutUpQT
 
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QPointF
-from PyQt5.QtGui import QBrush, QPen, QIcon, QPainter, QColor, QLinearGradient, QPainterPath
-from PyQt5.QtWidgets import (QGraphicsScene, QGraphicsView, QGraphicsItem, QGraphicsItemGroup,
-	QGraphicsPathItem, QGraphicsSimpleTextItem, QDialog, QListWidgetItem)
-
+from PyQt5.QtCore import QPointF, Qt, pyqtSlot
+from PyQt5.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen
+from PyQt5.QtWidgets import (
+	QDialog,
+	QGraphicsItem,
+	QGraphicsItemGroup,
+	QGraphicsPathItem,
+	QGraphicsScene,
+	QGraphicsSimpleTextItem,
+	QGraphicsView,
+	QListWidgetItem,
+)
+from qt_extras import ShutUpQT, SigBlock
 from simple_carla import SystemPatchbayClient
-
 
 MARGIN = 80
 CELL_SPACING_X = 40

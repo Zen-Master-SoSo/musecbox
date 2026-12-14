@@ -21,13 +21,14 @@
 Class used for loading track setup contructed from MuseScore3 file.
 """
 from pathlib import Path
+
 from mscore import VoiceName
-from qt_extras import ShutUpQT, DevilBox
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import pyqtSlot, QTimer
+from PyQt5.QtCore import QTimer, pyqtSlot
 from PyQt5.QtWidgets import QDialog
+from qt_extras import DevilBox, ShutUpQT
 
 from musecbox import LAYOUT_COMPLETE_DELAY
 

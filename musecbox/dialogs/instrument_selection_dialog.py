@@ -20,26 +20,45 @@
 """
 Provides InstrumentSelectionDialog class
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from functools import lru_cache
+from pathlib import Path
+
+from mscore import Part, Score
+from mscore.fuzzy import FuzzyCandidate, FuzzyName
+from mscore.instruments import Instruments
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer, QDir, QModelIndex
+from PyQt5.QtCore import QDir, QModelIndex, QPoint, Qt, QTimer, pyqtSlot
 from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import (QApplication, QDialog, QFileSystemModel,
-	QAbstractItemView, QListWidgetItem)
-
+from PyQt5.QtWidgets import (
+	QAbstractItemView,
+	QApplication,
+	QDialog,
+	QFileSystemModel,
+	QListWidgetItem,
+	QMenu,
+)
 from qt_extras import ShutUpQT
-from mscore import Score, Part
-from mscore.instruments import Instruments
-from mscore.fuzzy import FuzzyCandidate, FuzzyName
-from musecbox import (setting, set_setting, set_application_style,
-	KEY_SCORES_DIR, KEY_RECENT_INST_DIR, LAYOUT_COMPLETE_DELAY, LOG_FORMAT)
+
+from musecbox import (
+	KEY_RECENT_INST_DIR,
+	KEY_SCORES_DIR,
+	LAYOUT_COMPLETE_DELAY,
+	LOG_FORMAT,
+	set_application_style,
+	set_setting,
+	setting,
+)
 
 TEXT_ANY = '[Any]'
-TEXT_NOTHING = ''
+TEXT_NOTHING = '-'
+
+@lru_cache
+def get_score(path):
+	return Score(path)
+
 
 class InstrumentSelectionDialog(QDialog):
 	"""
@@ -78,15 +97,17 @@ class InstrumentSelectionDialog(QDialog):
 		self.file_model.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot)
 		self.file_model.setNameFilters(['*.mscz', '*.mscx'])
 		self.file_model.setRootPath(QDir.rootPath())
-		root_path = Path(setting(KEY_SCORES_DIR, str, QDir.rootPath())).resolve()
+		# This next line forces the directory tree to set the root path:
 		self.tree_scores.setModel(self.file_model)
-		self.tree_scores.setRootIndex(self.file_model.index(str(root_path)))
+		self.scores_root_path = self.scores_root_path
 		self.tree_scores.hideColumn(1)
 		self.tree_scores.hideColumn(2)
 		self.tree_scores.hideColumn(3)
+		self.tree_scores.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.tree_scores.customContextMenuRequested.connect(self.slot_scores_context_menu)
 		self.tree_scores.selectionModel().currentChanged.connect(self.slot_file_current_changed)
-		self.current_dirpath = Path(setting(KEY_RECENT_INST_DIR, str, QDir.homePath()))
-		index = self.file_model.index(str(self.current_dirpath))
+		self.current_scores_path = Path(setting(KEY_RECENT_INST_DIR, str, QDir.homePath()))
+		index = self.file_model.index(str(self.current_scores_path))
 		self.tree_scores.setCurrentIndex(index)
 
 		self.lbl_new_instrument_name.setText(TEXT_NOTHING)
@@ -98,7 +119,7 @@ class InstrumentSelectionDialog(QDialog):
 
 	@pyqtSlot()
 	def layout_complete(self):
-		index = self.file_model.index(str(self.current_dirpath))
+		index = self.file_model.index(str(self.current_scores_path))
 		if self.file_model.canFetchMore(index):
 			QTimer.singleShot(LAYOUT_COMPLETE_DELAY, self.layout_complete)
 			self.file_model.fetchMore(index)
@@ -118,6 +139,30 @@ class InstrumentSelectionDialog(QDialog):
 		self.ed_mscore_search.setText('')
 		self.select_from_mscore()
 
+	@pyqtSlot(QPoint)
+	def slot_scores_context_menu(self, position):
+		menu = QMenu(self)
+		set_root_action = menu.addAction('Set as directory root')
+		up_level_action = menu.addAction('Up to parent directory')
+		up_level_action.setEnabled(str(self.scores_root_path) != QDir.rootPath())
+		action = menu.exec(self.tree_scores.mapToGlobal(position))
+		if action is set_root_action:
+			self.scores_root_path = self.current_scores_path
+		elif action is up_level_action:
+			self.scores_root_path = self.scores_root_path.parent
+
+	@property
+	def scores_root_path(self):
+		return Path(setting(KEY_SCORES_DIR, str, QDir.homePath()))
+
+	@scores_root_path.setter
+	def scores_root_path(self, value):
+		value = str(value)
+		set_setting(KEY_SCORES_DIR, value)
+		index = self.file_model.index(value)
+		if index.isValid():
+			self.tree_scores.setRootIndex(index)
+
 	def select_from_mscore(self):
 		group = self.cmb_group.currentText()
 		genre = self.cmb_genre.currentData()
@@ -134,10 +179,10 @@ class InstrumentSelectionDialog(QDialog):
 	def slot_file_current_changed(self, current, _):
 		path = self.file_model.filePath(current)
 		if self.file_model.isDir(current):
-			self.current_dirpath = Path(path)
+			self.current_scores_path = Path(path)
 		else:
-			self.current_dirpath = Path(path).parent
-			self.selected_score = self.get_score(path)
+			self.current_scores_path = Path(path).parent
+			self.selected_score = get_score(path)
 			self.fill_sorted(self.selected_score.instruments())
 
 	def fill_sorted(self, candidates):
@@ -167,14 +212,10 @@ class InstrumentSelectionDialog(QDialog):
 			self.lbl_new_instrument_name.setText(TEXT_NOTHING)
 			self.lbl_new_channels.setText(TEXT_NOTHING)
 
-	@lru_cache
-	def get_score(self, path):
-		return Score(path)
-
 	@pyqtSlot()
 	def accept(self):
 		logging.debug('accept')
-		set_setting(KEY_RECENT_INST_DIR, str(self.current_dirpath))
+		set_setting(KEY_RECENT_INST_DIR, str(self.current_scores_path))
 		super().accept()
 
 

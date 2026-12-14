@@ -20,17 +20,17 @@
 """
 Provides a database of SFZ files which may be organized by groups.
 """
-import logging	 # noqa: F401
+import logging
 from pathlib import Path
-from qt_extras import ShutUpQT
 
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QEvent
-from PyQt5.QtWidgets import QApplication, QDialog, QFileDialog, QMenu, QListWidgetItem
+from PyQt5.QtCore import QEvent, Qt, pyqtSlot
+from PyQt5.QtWidgets import QApplication, QDialog, QFileDialog, QListWidgetItem, QMenu
+from qt_extras import ShutUpQT
 
-from musecbox import bold, unbold, setting, TEXT_NO_GROUP, LOG_FORMAT, SFZ_FILE_TYPE, KEY_SFZ_DIR
-from musecbox.sfzdb import SFZDatabase
+from musecbox import KEY_SFZ_DIR, LOG_FORMAT, SFZ_FILE_TYPE, TEXT_NO_GROUP, bold, setting, unbold
 from musecbox.dialogs.add_group_dialog import AddGroupDialog
+from musecbox.sfzdb import SFZDatabase
 
 
 class SFZMaintDialog(QDialog):

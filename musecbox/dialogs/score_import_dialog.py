@@ -20,30 +20,45 @@
 """
 Provides a dialog used for importing MuseScore3 files
 """
-import logging	 # noqa: F401
-from pathlib import Path
-from functools import partial, reduce
+import logging
 from collections import defaultdict
-from operator import and_
-from shutil import copy2 as copy
 from datetime import datetime
+from functools import partial, reduce
+from operator import and_
+from pathlib import Path
+from shutil import copy2 as copy
+
+from mscore import Score, VoiceName
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QTimer
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal, pyqtSlot
 from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import (QApplication, QDialog, QMessageBox, QInputDialog,
-	QWidget, QSpinBox, QLabel, QAction, QStyle)
-
-from qt_extras import SigBlock, ShutUpQT
+from PyQt5.QtWidgets import (
+	QAction,
+	QApplication,
+	QDialog,
+	QInputDialog,
+	QLabel,
+	QMessageBox,
+	QSpinBox,
+	QStyle,
+	QWidget,
+)
+from qt_extras import ShutUpQT, SigBlock
 from qt_extras.list_layout import VListLayout
 from qt_extras.menu_button import QtMenuButton
-from mscore import Score, VoiceName
 
-from musecbox import (set_application_style,
-	APP_PATH, TEXT_NO_GROUP, TEXT_NEW_GROUP, LAYOUT_COMPLETE_DELAY, LOG_FORMAT)
-from musecbox.dialogs.sfz_file_dialog import SFZFileDialog
+from musecbox import (
+	APP_PATH,
+	LAYOUT_COMPLETE_DELAY,
+	LOG_FORMAT,
+	TEXT_NEW_GROUP,
+	TEXT_NO_GROUP,
+	set_application_style,
+)
 from musecbox.dialogs.instrument_selection_dialog import InstrumentSelectionDialog
+from musecbox.dialogs.sfz_file_dialog import SFZFileDialog
 from musecbox.sfzdb import SFZDatabase
 
 

@@ -21,8 +21,16 @@
 Provides a synth used for previewing SFZ files in SFZFileDialog.
 """
 from PyQt5.QtCore import Qt, pyqtSlot
-from musecbox import (carla, setting, set_setting, APP_PATH,
-	KEY_PREVIEW_FILES, KEY_PREVIEWER_MIDI_SRC, KEY_PREVIEWER_AUDIO_TGT)
+
+from musecbox import (
+	APP_PATH,
+	KEY_PREVIEW_FILES,
+	KEY_PREVIEWER_AUDIO_TGT,
+	KEY_PREVIEWER_MIDI_SRC,
+	carla,
+	set_setting,
+	setting,
+)
 from musecbox.liquidsfz import LiquidSFZ
 
 

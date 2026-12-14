@@ -20,17 +20,21 @@
 """
 musecbox hosts multiple LiquidSFZ instances for real-time music generation.
 """
-import sys, logging, argparse
+import argparse
+import logging
+import sys
 from os import environ
 from pathlib import Path
-from socket import socket, AF_UNIX, SOCK_DGRAM
+from socket import AF_UNIX, SOCK_DGRAM, socket
+
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QGuiApplication
+from PyQt5.QtWidgets import QApplication
 from qt_extras import DevilBox, exceptions_hook
-from xdg_soso import is_xdg
 from simple_carla import EngineInitFailure
-from musecbox import MusecBoxSetup, SOCKET_PATH, CARRIAGE_RETURN, LOG_FORMAT
+from xdg_soso import is_xdg
+
+from musecbox import CARRIAGE_RETURN, LOG_FORMAT, SOCKET_PATH, MusecBoxSetup
 from musecbox.gui.main_window import MainWindow
 
 
@@ -120,7 +124,9 @@ menu.""")
 			pass
 
 		if is_windows:
-			import win32api, win32process, win32con
+			import win32api
+			import win32con
+			import win32process
 			pid = win32api.GetCurrentProcessId()
 			handle = win32api.OpenProcess(win32con.PROCESS_ALL_ACCESS, True, pid)
 			win32process.SetPriorityClass(handle, win32process.ABOVE_NORMAL_PRIORITY_CLASS)

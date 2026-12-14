@@ -21,18 +21,39 @@
 Provides a custom file dialog with added option for choosing samples_mode.
 """
 
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from functools import partial
-from PyQt5.QtCore import Qt, QDir, QCoreApplication, pyqtSlot
-from PyQt5.QtWidgets import (QApplication, QFileDialog, QRadioButton,
-	QCheckBox, QLabel, QGroupBox, QVBoxLayout)
-from sfzen import SAMPLES_ABSPATH, SAMPLES_RELPATH, SAMPLES_COPY, SAMPLES_SYMLINK, SAMPLES_HARDLINK
-from musecbox import (setting, set_application_style, LOG_FORMAT,
-	PROJECT_FILE_TYPE, KEY_COPY_SFZS, KEY_SAMPLES_MODE, KEY_CLEAN_SFZS,
-	KEY_RECENT_PROJECT_DIR, T_SAMPLEMODE_ABSPATH, T_SAMPLEMODE_RELPATH,
-	T_SAMPLEMODE_COPY, T_SAMPLEMODE_SYMLINK, T_SAMPLEMODE_HARDLINK,
-	T_COPY_TO_LOCAL, T_CLEAN_SFZ)
+from pathlib import Path
+
+from PyQt5.QtCore import QCoreApplication, QDir, Qt, pyqtSlot
+from PyQt5.QtWidgets import (
+	QApplication,
+	QCheckBox,
+	QFileDialog,
+	QGroupBox,
+	QLabel,
+	QRadioButton,
+	QVBoxLayout,
+)
+from sfzen import SAMPLES_ABSPATH, SAMPLES_COPY, SAMPLES_HARDLINK, SAMPLES_RELPATH, SAMPLES_SYMLINK
+
+from musecbox import (
+	KEY_CLEAN_SFZS,
+	KEY_COPY_SFZS,
+	KEY_RECENT_PROJECT_DIR,
+	KEY_SAMPLES_MODE,
+	LOG_FORMAT,
+	PROJECT_FILE_TYPE,
+	T_CLEAN_SFZ,
+	T_COPY_TO_LOCAL,
+	T_SAMPLEMODE_ABSPATH,
+	T_SAMPLEMODE_COPY,
+	T_SAMPLEMODE_HARDLINK,
+	T_SAMPLEMODE_RELPATH,
+	T_SAMPLEMODE_SYMLINK,
+	set_application_style,
+	setting,
+)
 
 
 class ProjectSaveDialog(QFileDialog):

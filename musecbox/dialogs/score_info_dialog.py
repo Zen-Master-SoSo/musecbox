@@ -21,17 +21,18 @@
 Provides a dialog which displays information about a MuseScore3 project,
 including MIDI channel numbers and ports.
 """
-import logging	 # noqa: F401
+import logging
 from pathlib import Path
+
 from mscore import Score
-from qt_extras import ShutUpQT
 
 # PyQt5 imports
 from PyQt5 import uic
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtWidgets import QDialog, QTableWidgetItem, QHeaderView
+from PyQt5.QtWidgets import QDialog, QHeaderView, QTableWidgetItem
+from qt_extras import ShutUpQT
 
-from musecbox import APP_PATH, set_application_style, LAYOUT_COMPLETE_DELAY, LOG_FORMAT
+from musecbox import APP_PATH, LAYOUT_COMPLETE_DELAY, LOG_FORMAT, set_application_style
 
 
 class ScoreInfoDialog(QDialog):

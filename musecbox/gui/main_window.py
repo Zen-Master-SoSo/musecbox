@@ -20,48 +20,105 @@
 """
 Provides the main application window.
 """
-import logging, json
-from os import mkdir, chdir, getpid, linesep
-from pathlib import Path
-from tempfile import gettempdir
-from shutil import rmtree
+import json
+import logging
 from functools import partial
 from itertools import chain
-from signal import signal, SIGINT, SIGTERM
-from socket import socket, AF_UNIX, SOCK_DGRAM, SOL_SOCKET, SO_REUSEADDR
+from os import chdir, getpid, linesep, mkdir
+from pathlib import Path
+from shutil import rmtree
+from signal import SIGINT, SIGTERM, signal
+from socket import AF_UNIX, SO_REUSEADDR, SOCK_DGRAM, SOL_SOCKET, socket
+from tempfile import gettempdir
+
+from mscore import VoiceName
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import (Qt, pyqtSignal, pyqtSlot, QThread, QPoint, QTimer,
-	QEvent, QVariant, pyqtProperty, QPropertyAnimation, QAbstractAnimation,
-	QFileSystemWatcher, QDir)
-from PyQt5.QtWidgets import (QWidget, QMainWindow, QMessageBox, QFileDialog,
-	QInputDialog, QMenu, QLabel, QAction, QActionGroup, QSizePolicy, QVBoxLayout,
-	QLayout, QApplication)
-from PyQt5.QtGui import QPainter, QColor, QBrush, QPalette, QIcon
-
-from qt_extras import SigBlock, ShutUpQT, DevilBox
+from PyQt5.QtCore import (
+	QAbstractAnimation,
+	QDir,
+	QEvent,
+	QFileSystemWatcher,
+	QPoint,
+	QPropertyAnimation,
+	Qt,
+	QThread,
+	QTimer,
+	QVariant,
+	pyqtProperty,
+	pyqtSignal,
+	pyqtSlot,
+)
+from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPalette
+from PyQt5.QtWidgets import (
+	QAction,
+	QActionGroup,
+	QApplication,
+	QFileDialog,
+	QInputDialog,
+	QLabel,
+	QLayout,
+	QMainWindow,
+	QMenu,
+	QMessageBox,
+	QSizePolicy,
+	QVBoxLayout,
+	QWidget,
+)
+from qt_extras import DevilBox, ShutUpQT, SigBlock
 from qt_extras.list_layout import HListLayout, VListLayout
 from sfzen import SAMPLES_ABSPATH
-from mscore import VoiceName
-from simple_carla import (Plugin, Parameter, CarlaPluginDialog,
-	ENGINE_TRANSPORT_MODE_DISABLED as TRANSPORT_DISABLED)
+from simple_carla import ENGINE_TRANSPORT_MODE_DISABLED as TRANSPORT_DISABLED
+from simple_carla import CarlaPluginDialog, Parameter, Plugin
 
 # musecbox imports
-from musecbox import (carla, set_main_window, recent_files, recent_plugins, bump_recent_plugin,
-	setting, set_setting, sync_settings, styles, set_application_style, xdg_open,
-	open_in_terminal, plugin_display_name, APPLICATION_NAME, APP_PATH, SOCKET_PATH,
-	CARRIAGE_RETURN, SUPPORTED_FILE_TYPES, MUSESCORE_FILE_TYPES,
-	PROJECT_OPTION_KEYS, DEFAULT_STYLE, KEY_STYLE, KEY_RECENT_PROJECT_DIR,
-	KEY_RECENT_SCORE_DIR, KEY_SHOW_PORT_INPUTS, KEY_SHOW_INDICATORS,
-	KEY_SHOW_PLUGIN_VOLUME, KEY_SHOW_BALANCE, KEY_SHOW_SHARED_PLUGINS,
-	KEY_SHOW_TOOLBAR, KEY_SHOW_STATUSBAR, KEY_AUTO_CONNECT, KEY_AUTO_START,
-	KEY_WATCH_FILES, KEY_VERTICAL_LAYOUT, KEY_BCWIDGET_LINES, KEY_COPY_SFZS,
-	KEY_SAMPLES_MODE, KEY_CLEAN_SFZS, LAYOUT_COMPLETE_DELAY)
-from musecbox.gui.port_widget import PortWidget, HorizontalPortWidget, VerticalPortWidget
-from musecbox.gui.track_widget import TrackWidget
-from musecbox.gui.plugin_widgets import SharedPluginWidget
+from musecbox import (
+	APP_PATH,
+	APPLICATION_NAME,
+	CARRIAGE_RETURN,
+	DEFAULT_STYLE,
+	KEY_AUTO_CONNECT,
+	KEY_AUTO_START,
+	KEY_BCWIDGET_LINES,
+	KEY_CLEAN_SFZS,
+	KEY_COPY_SFZS,
+	KEY_RECENT_PROJECT_DIR,
+	KEY_RECENT_SCORE_DIR,
+	KEY_SAMPLES_MODE,
+	KEY_SHOW_BALANCE,
+	KEY_SHOW_INDICATORS,
+	KEY_SHOW_PLUGIN_VOLUME,
+	KEY_SHOW_PORT_INPUTS,
+	KEY_SHOW_SHARED_PLUGINS,
+	KEY_SHOW_STATUSBAR,
+	KEY_SHOW_TOOLBAR,
+	KEY_STYLE,
+	KEY_VERTICAL_LAYOUT,
+	KEY_WATCH_FILES,
+	LAYOUT_COMPLETE_DELAY,
+	MUSESCORE_FILE_TYPES,
+	PROJECT_OPTION_KEYS,
+	SOCKET_PATH,
+	SUPPORTED_FILE_TYPES,
+	bump_recent_plugin,
+	carla,
+	open_in_terminal,
+	plugin_display_name,
+	recent_files,
+	recent_plugins,
+	set_application_style,
+	set_main_window,
+	set_setting,
+	setting,
+	styles,
+	sync_settings,
+	xdg_open,
+)
 from musecbox.gui.balance_control_widget import BalanceControlWidget
+from musecbox.gui.plugin_widgets import SharedPluginWidget
+from musecbox.gui.port_widget import HorizontalPortWidget, PortWidget, VerticalPortWidget
+from musecbox.gui.track_widget import TrackWidget
 
 INDICATOR_TIMER_MS		= 310
 LOAD_TIMER_MS			= 530

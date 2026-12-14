@@ -17,9 +17,10 @@
 #  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #  MA 02110-1301, USA.
 #
-import logging	# noqa: F401
-import pytest
+import logging  # noqa: F401
 from pathlib import Path
+
+import pytest
 from PyQt5.QtWidgets import QApplication
 
 TEST_DIR_PATH = Path(__file__).parent

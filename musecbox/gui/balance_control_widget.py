@@ -21,20 +21,18 @@
 Provides an integrated balanced control widget, which you can use to
 graphically locate instruments in the stereo space.
 """
-import logging	 # noqa: F401
-from math import floor
 from functools import partial
+from math import floor
 from operator import attrgetter, itemgetter
 from uuid import uuid4
-from qt_extras.autofit import autofit
 
 # PyQt5 imports
-from PyQt5.QtCore import Qt, pyqtSlot, QRect, QEvent, QTimer
-from PyQt5.QtCore import QPoint
-from PyQt5.QtGui import QPainter, QPen, QPalette, QFontMetrics
-from PyQt5.QtWidgets import QWidget, QLabel, QMenu, QAction
+from PyQt5.QtCore import QEvent, QPoint, QRect, Qt, QTimer, pyqtSlot
+from PyQt5.QtGui import QFontMetrics, QPainter, QPalette, QPen
+from PyQt5.QtWidgets import QAction, QLabel, QMenu, QWidget
+from qt_extras.autofit import autofit
 
-from musecbox import setting, set_setting, main_window, KEY_BCWIDGET_LINES, KEY_BCWIDGET_TRACKING
+from musecbox import KEY_BCWIDGET_LINES, KEY_BCWIDGET_TRACKING, main_window, set_setting, setting
 
 GRAB_PANNING		= 0		# What the user is grabbing.
 GRAB_LEFT_BALANCE	= 1		# If "can_pan", but not "can_balance",

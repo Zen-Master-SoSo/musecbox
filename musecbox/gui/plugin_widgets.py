@@ -20,33 +20,55 @@
 """
 Provides base class for widgets which abstract audio plugins.
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
+from itertools import chain
 from math import floor
 from operator import attrgetter
-from itertools import chain
+from pathlib import Path
 from typing import ClassVar
-from qt_extras import ShutUpQT, SigBlock
-from qt_extras.list_button import QtListButton
-from qt_extras.autofit import autofit
-from simple_carla import PatchbayPort, Plugin, Parameter
-from simple_carla.qt import AbstractQtPlugin
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import (Qt, pyqtSignal, pyqtSlot, QEvent, QVariant, QPoint,
-	QRect, pyqtProperty, QPropertyAnimation)
-from PyQt5.QtGui import (QPainter, QColor, QBrush, QPen, QPalette, QPixmap,
-	QIcon, QFontMetrics)
-from PyQt5.QtWidgets import (QWidget, QDialog, QInputDialog, QLabel, QFrame,
-	QTabWidget, QProgressBar, QHBoxLayout, QVBoxLayout, QGridLayout, QAction,
-	QSizePolicy)
+from PyQt5.QtCore import (
+	QEvent,
+	QPoint,
+	QPropertyAnimation,
+	QRect,
+	Qt,
+	QVariant,
+	pyqtProperty,
+	pyqtSignal,
+	pyqtSlot,
+)
+from PyQt5.QtGui import QBrush, QColor, QFontMetrics, QIcon, QPainter, QPalette, QPen, QPixmap
+from PyQt5.QtWidgets import (
+	QAction,
+	QDialog,
+	QFrame,
+	QGridLayout,
+	QHBoxLayout,
+	QInputDialog,
+	QLabel,
+	QProgressBar,
+	QSizePolicy,
+	QTabWidget,
+	QVBoxLayout,
+	QWidget,
+)
+from qt_extras import ShutUpQT, SigBlock
+from qt_extras.autofit import autofit
+from qt_extras.list_button import QtListButton
+from simple_carla import Parameter, PatchbayPort, Plugin
+from simple_carla.qt import AbstractQtPlugin
 
-from musecbox import carla, main_window, APP_PATH, TEXT_NO_CONN, TEXT_MULTI_CONN
+from musecbox import APP_PATH, TEXT_MULTI_CONN, TEXT_NO_CONN, carla, main_window
 from musecbox.dialogs.generic_plugin_dialog import PluginDialog
-from musecbox.gui.balance_control_widget import (GRAB_CENTER,
-	GRAB_LEFT_BALANCE, GRAB_RIGHT_BALANCE, GRAB_PANNING)
-
+from musecbox.gui.balance_control_widget import (
+	GRAB_CENTER,
+	GRAB_LEFT_BALANCE,
+	GRAB_PANNING,
+	GRAB_RIGHT_BALANCE,
+)
 
 # -----------------------------------------------------------------
 # Base class for all visible plugins, Track and Shared:

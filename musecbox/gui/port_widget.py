@@ -20,28 +20,37 @@
 """
 Provides both horizontal and vertical port widgets.
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from functools import partial
-from qt_extras import ShutUpQT, SigBlock
-from qt_extras.autofit import autofit
-from qt_extras.list_button import QtListButton
-from qt_extras.list_layout import HListLayout, GListLayout, VERTICAL_FLOW
-from simple_carla import Plugin, PatchbayPort
-from simple_carla.qt import QtPlugin
+from pathlib import Path
+
 from mscore import VoiceName
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QVariant, QPoint
-from PyQt5.QtGui import QPalette, QIcon, QMouseEvent
-from PyQt5.QtWidgets import QFrame, QAction, QMenu, QMessageBox, QLayout
+from PyQt5.QtCore import QPoint, Qt, QVariant, pyqtSignal, pyqtSlot
+from PyQt5.QtGui import QIcon, QMouseEvent, QPalette
+from PyQt5.QtWidgets import QAction, QFrame, QLayout, QMenu, QMessageBox
+from qt_extras import ShutUpQT, SigBlock
+from qt_extras.autofit import autofit
+from qt_extras.list_button import QtListButton
+from qt_extras.list_layout import VERTICAL_FLOW, GListLayout, HListLayout
+from simple_carla import PatchbayPort, Plugin
+from simple_carla.qt import QtPlugin
 
 # musecbox imports
-from musecbox import (carla, main_window, setting, APP_PATH,
-	TEXT_NO_CONN, TEXT_MULTI_CONN, KEY_AUTO_CONNECT, KEY_SHOW_PORT_INPUTS )
-from musecbox.gui.track_widget import TrackWidget, HorizontalTrackWidget, VerticalTrackWidget
+from musecbox import (
+	APP_PATH,
+	KEY_AUTO_CONNECT,
+	KEY_SHOW_PORT_INPUTS,
+	TEXT_MULTI_CONN,
+	TEXT_NO_CONN,
+	carla,
+	main_window,
+	setting,
+)
 from musecbox.dialogs.track_creation_dialog import TrackCreationDialog
+from musecbox.gui.track_widget import HorizontalTrackWidget, TrackWidget, VerticalTrackWidget
 
 
 class PortWidget(QFrame):

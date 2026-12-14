@@ -20,18 +20,30 @@
 """
 Provides a generic dialogue with which plugin parameters can be changed.
 """
-import logging, re
-from math import floor, ceil
+import logging
+import re
+from math import ceil, floor
+
+# PyQt5 imports
+from PyQt5.QtCore import Qt, QTimer, QVariant, pyqtSignal, pyqtSlot
+from PyQt5.QtGui import QKeySequence
+from PyQt5.QtWidgets import (
+	QCheckBox,
+	QDialog,
+	QFormLayout,
+	QFrame,
+	QHBoxLayout,
+	QLabel,
+	QShortcut,
+	QSizePolicy,
+	QSlider,
+	QVBoxLayout,
+	QWidget,
+)
 from qt_extras import SigBlock
 from qt_extras.list_button import QtListButton
 
-# PyQt5 imports
-from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QTimer, QVariant
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtWidgets import (QDialog, QWidget, QSizePolicy, QHBoxLayout,
-	QVBoxLayout, QFormLayout, QFrame, QLabel, QCheckBox, QSlider, QShortcut)
-
-from musecbox import main_window, set_application_style, LAYOUT_COMPLETE_DELAY
+from musecbox import LAYOUT_COMPLETE_DELAY, main_window, set_application_style
 
 
 class PluginDialog(QDialog):

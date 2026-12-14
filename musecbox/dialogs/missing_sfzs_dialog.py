@@ -20,14 +20,24 @@
 """
 Provides MissingSFZsDialog.
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from collections import defaultdict
+from pathlib import Path
+
 from PyQt5.QtCore import pyqtSignal, pyqtSlot
-from PyQt5.QtWidgets import QApplication, QDialog, QVBoxLayout, QHBoxLayout, \
-							QLabel, QFrame, QPushButton, QSizePolicy
+from PyQt5.QtWidgets import (
+	QApplication,
+	QDialog,
+	QFrame,
+	QHBoxLayout,
+	QLabel,
+	QPushButton,
+	QSizePolicy,
+	QVBoxLayout,
+)
 from qt_extras.list_layout import VListLayout
-from musecbox import main_window, set_application_style, xdg_open, LOG_FORMAT
+
+from musecbox import LOG_FORMAT, main_window, set_application_style, xdg_open
 from musecbox.dialogs.sfz_file_dialog import SFZFileDialog
 from musecbox.sfzdb import voice_from_string
 

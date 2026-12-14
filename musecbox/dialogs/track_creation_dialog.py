@@ -20,19 +20,20 @@
 """
 Provides a dialog used for defining the track properties when adding a new track.
 """
-import logging	 # noqa: F401
+import logging
 from pathlib import Path
-from qt_extras import ShutUpQT
+
+from mscore import VoiceName
 
 # PyQt5 imports
 from PyQt5 import uic
 from PyQt5.QtCore import pyqtSlot
 from PyQt5.QtWidgets import QApplication, QDialog, QDialogButtonBox
+from qt_extras import ShutUpQT
 
-from mscore import VoiceName
-from musecbox import set_application_style, LOG_FORMAT
-from musecbox.sfzdb import SFZDatabase
+from musecbox import LOG_FORMAT, set_application_style
 from musecbox.dialogs.sfz_file_dialog import SFZFileDialog
+from musecbox.sfzdb import SFZDatabase
 
 
 class TrackCreationDialog(QDialog):

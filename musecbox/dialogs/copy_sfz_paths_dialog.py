@@ -20,12 +20,22 @@
 """
 Provides CopySFZPathsDialog - copy sfz paths to the clipboard.
 """
-import logging	 # noqa: F401
-from PyQt5.QtCore import Qt, pyqtSlot, QSize
-from PyQt5.QtWidgets import (QApplication, QDialog, QHBoxLayout, QVBoxLayout, QSizePolicy,
-	QLabel, QPushButton, QSpacerItem)
+import logging
+
+from PyQt5.QtCore import QSize, Qt, pyqtSlot
 from PyQt5.QtGui import QIcon
-from musecbox import set_application_style, LOG_FORMAT
+from PyQt5.QtWidgets import (
+	QApplication,
+	QDialog,
+	QHBoxLayout,
+	QLabel,
+	QPushButton,
+	QSizePolicy,
+	QSpacerItem,
+	QVBoxLayout,
+)
+
+from musecbox import LOG_FORMAT, set_application_style
 
 
 class CopySFZPathsDialog(QDialog):

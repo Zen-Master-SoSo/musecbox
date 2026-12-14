@@ -21,17 +21,28 @@
 Provides a dialog used for importing MuseScore3 files
 """
 
-import logging	 # noqa: F401
+import logging
 from functools import partial
 from pathlib import Path
-from qt_extras import ShutUpQT
+
 from PyQt5 import uic
 from PyQt5.QtCore import pyqtSlot
 from PyQt5.QtWidgets import QApplication, QDialog, QRadioButton, QVBoxLayout
-from sfzen import SAMPLES_ABSPATH, SAMPLES_RELPATH, SAMPLES_COPY, SAMPLES_SYMLINK, SAMPLES_HARDLINK
-from musecbox import (setting, set_application_style, KEY_CLEAN_SFZS, KEY_SAMPLES_MODE,
-	T_SAMPLEMODE_ABSPATH, T_SAMPLEMODE_RELPATH, T_SAMPLEMODE_COPY, T_SAMPLEMODE_SYMLINK,
-	T_SAMPLEMODE_HARDLINK, LOG_FORMAT)
+from qt_extras import ShutUpQT
+from sfzen import SAMPLES_ABSPATH, SAMPLES_COPY, SAMPLES_HARDLINK, SAMPLES_RELPATH, SAMPLES_SYMLINK
+
+from musecbox import (
+	KEY_CLEAN_SFZS,
+	KEY_SAMPLES_MODE,
+	LOG_FORMAT,
+	T_SAMPLEMODE_ABSPATH,
+	T_SAMPLEMODE_COPY,
+	T_SAMPLEMODE_HARDLINK,
+	T_SAMPLEMODE_RELPATH,
+	T_SAMPLEMODE_SYMLINK,
+	set_application_style,
+	setting,
+)
 
 
 class CopySFZsDialog(QDialog):

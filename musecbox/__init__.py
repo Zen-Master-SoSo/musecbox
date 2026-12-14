@@ -38,8 +38,9 @@ location of each instrument within the stereo plane.
 * Super quick project load times.
 
 """
-from pathlib import Path
 from os import linesep
+from pathlib import Path
+
 try:
 	from os import startfile
 except ImportError:
@@ -50,16 +51,27 @@ from tempfile import gettempdir as tempdir
 
 # PyQt5 imports
 from PyQt5.QtCore import QSettings
-from PyQt5.QtWidgets import QApplication, QWidget, QSplitter
 from PyQt5.QtGui import QFont
-
+from PyQt5.QtWidgets import QApplication, QSplitter, QWidget
 from recent_items_list import RecentItemsList
-from simple_carla import (PLUGIN_INTERNAL, PLUGIN_LADSPA, PLUGIN_DSSI, PLUGIN_LV2,
-	PLUGIN_VST2, PLUGIN_VST3, PLUGIN_AU, PLUGIN_DLS, PLUGIN_GIG, PLUGIN_SF2, PLUGIN_SFZ,
-	PLUGIN_JACK, PLUGIN_JSFX, PLUGIN_ESSENTIALS)
+from simple_carla import (
+	PLUGIN_AU,
+	PLUGIN_DLS,
+	PLUGIN_DSSI,
+	PLUGIN_ESSENTIALS,
+	PLUGIN_GIG,
+	PLUGIN_INTERNAL,
+	PLUGIN_JACK,
+	PLUGIN_JSFX,
+	PLUGIN_LADSPA,
+	PLUGIN_LV2,
+	PLUGIN_SF2,
+	PLUGIN_SFZ,
+	PLUGIN_VST2,
+	PLUGIN_VST3,
+)
 from simple_carla.qt import CarlaQt
-from xdg_soso import XDGSetup, XDGMime
-
+from xdg_soso import XDGMime, XDGSetup
 
 __version__ = "0.20.1"
 

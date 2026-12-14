@@ -18,8 +18,11 @@
 #  MA 02110-1301, USA.
 #
 from pathlib import Path
+
 from musecbox import MusecBoxSetup
+
 from . import *
+
 
 def test_setup_instantiation():
 	setup = MusecBoxSetup()

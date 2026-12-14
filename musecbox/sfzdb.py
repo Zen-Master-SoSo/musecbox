@@ -20,14 +20,17 @@
 """
 Provides a database of sfz files with which instruments may be grouped and matched to.
 """
-import logging, re
-from pathlib import Path
-from time import time
+import logging
+import re
 from functools import lru_cache
+from pathlib import Path
 from sqlite3 import connect
+from time import time
+
 from appdirs import user_config_dir
 from mscore import CHANNEL_NAMES, DEFAULT_VOICE, VoiceName
 from mscore.fuzzy import FuzzyVoice, FuzzyVoiceCandidate
+
 from musecbox import VENDOR_NAME
 
 

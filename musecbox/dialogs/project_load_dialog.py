@@ -20,19 +20,19 @@
 """
 Provides a dialog which loads a project and displays its progress.
 """
-import logging	 # noqa: F401
-from time import time
+import logging
+from collections import namedtuple
 from functools import partial
 from pathlib import Path
-from simple_carla import AddPluginFailure
-from simple_carla.qt import Plugin
-from qt_extras import ShutUpQT, DevilBox
-from collections import namedtuple
+from time import time
 
 # PyQt5 imports
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QTimer
+from PyQt5.QtCore import Qt, QTimer, pyqtSlot
 from PyQt5.QtWidgets import QApplication, QDialog
+from qt_extras import DevilBox, ShutUpQT
+from simple_carla import AddPluginFailure
+from simple_carla.qt import Plugin
 
 from musecbox import LAYOUT_COMPLETE_DELAY
 

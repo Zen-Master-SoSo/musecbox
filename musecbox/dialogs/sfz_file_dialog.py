@@ -21,27 +21,48 @@
 Provides a dialog for selecting SFZ files from either the file system or the
 integrated database.
 """
-import logging	 # noqa: F401
-from pathlib import Path
+import logging
 from functools import partial
+from pathlib import Path
+
+# musecbox imports
+from mscore import VoiceName
+
+# PyQt5 imports
+from PyQt5 import uic
+from PyQt5.QtCore import QDir, QModelIndex, QPoint, Qt, QTimer, QVariant, pyqtSlot
+from PyQt5.QtWidgets import (
+	QAbstractItemView,
+	QApplication,
+	QDialog,
+	QDialogButtonBox,
+	QFileSystemModel,
+	QListWidgetItem,
+	QMenu,
+)
 from qt_extras import DevilBox, ShutUpQT
 from qt_extras.list_button import QtListButton
 from simple_carla import EngineInitFailure
 
-# PyQt5 imports
-from PyQt5 import uic
-from PyQt5.QtCore import Qt, pyqtSlot, QVariant, QDir, QPoint, QModelIndex
-from PyQt5.QtCore import QTimer
-from PyQt5.QtWidgets import (QApplication, QDialog, QFileSystemModel,
-	QAbstractItemView, QDialogButtonBox, QListWidgetItem, QMenu)
-
-# musecbox imports
-from mscore import VoiceName
-from musecbox import (carla, previewer, setting, set_setting, sync_settings,
-	set_application_style, xdg_open, bold,
-	TEXT_NO_CONN, TEXT_NO_GROUP, TEXT_NEW_GROUP,
-	KEY_SFZ_DIR, KEY_PREVIEW_FILES, KEY_PREVIEWER_MIDI_SRC, KEY_PREVIEWER_AUDIO_TGT,
-	LAYOUT_COMPLETE_DELAY, LOG_FORMAT)
+from musecbox import (
+	KEY_PREVIEW_FILES,
+	KEY_PREVIEWER_AUDIO_TGT,
+	KEY_PREVIEWER_MIDI_SRC,
+	KEY_SFZ_DIR,
+	LAYOUT_COMPLETE_DELAY,
+	LOG_FORMAT,
+	TEXT_NEW_GROUP,
+	TEXT_NO_CONN,
+	TEXT_NO_GROUP,
+	bold,
+	carla,
+	previewer,
+	set_application_style,
+	set_setting,
+	setting,
+	sync_settings,
+	xdg_open,
+)
 from musecbox.dialogs.add_group_dialog import AddGroupDialog
 from musecbox.sfz_previewer import SFZPreviewer
 from musecbox.sfzdb import SFZDatabase
