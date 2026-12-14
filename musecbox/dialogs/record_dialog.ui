@@ -249,6 +249,9 @@
           </item>
           <item>
            <widget class="QPushButton" name="b_start">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
             <property name="sizePolicy">
              <sizepolicy hsizetype="Minimum" vsizetype="MinimumExpanding">
               <horstretch>0</horstretch>
@@ -271,7 +274,8 @@
              <string/>
             </property>
             <property name="icon">
-             <iconset theme="media-record"/>
+             <iconset theme="media-record">
+              <normaloff>.</normaloff>.</iconset>
             </property>
             <property name="iconSize">
              <size>
